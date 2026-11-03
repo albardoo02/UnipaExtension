@@ -1,6 +1,6 @@
 # カスパ拡張 (UNIVERSAL PASSPORT RX 向け Chrome 拡張機能)
 
-広島市立大学のカスパ(https://ichipol.g.hiroshima-cu.ac.jp/uprx/)に、次の機能を追加します。
+広島市立大学のカスパ(https://ichipol.g.hiroshima-cu.ac.jp/uprx/) に、次の機能を追加します。
 
 1. **授業資料の一括ダウンロード**
    クラスプロファイル → 授業資料 の一覧の上に「授業資料を一括ダウンロード」ボタンを表示します。
