@@ -1,4 +1,5 @@
-const DEFAULTS = { backReplace: true, rootFolder: 'カスパ' };
+const DEFAULTS = { backReplace: true, escBack: true, homeBoard: true, listEnhance: true, attendance: true, bulletin: true, rootFolder: 'カスパ' };
+const TOGGLES = Object.keys(DEFAULTS).filter((k) => typeof DEFAULTS[k] === 'boolean');
 const $ = (id) => document.getElementById(id);
 
 function flash() {
@@ -7,13 +8,15 @@ function flash() {
 }
 
 chrome.storage.sync.get(DEFAULTS).then((s) => {
-  $('backReplace').checked = !!s.backReplace;
+  for (const id of TOGGLES) $(id).checked = !!s[id];
   $('rootFolder').value = s.rootFolder;
 });
 
-$('backReplace').addEventListener('change', (e) => {
-  chrome.storage.sync.set({ backReplace: e.target.checked }).then(flash);
-});
+for (const id of TOGGLES) {
+  $(id).addEventListener('change', (e) => {
+    chrome.storage.sync.set({ [id]: e.target.checked }).then(flash);
+  });
+}
 
 $('rootFolder').addEventListener('change', (e) => {
   const v = e.target.value.trim() || DEFAULTS.rootFolder;

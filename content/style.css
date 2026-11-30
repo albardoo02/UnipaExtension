@@ -11,6 +11,41 @@
   font-size: 13px;
 }
 
+.kaspa-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kaspa-toolbar-group + .kaspa-toolbar-group {
+  padding-left: 12px;
+  border-left: 1px solid #c9d6e3;
+}
+
+.kaspa-row-check {
+  display: inline-block;
+  padding: 2px 6px 2px 2px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.kaspa-row-check input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.kaspa-btn:disabled,
+.kaspa-btn:disabled:hover {
+  border-color: #c3ccd5;
+  background: #e3e8ed;
+  color: #7b8794;
+  cursor: default;
+}
+
 .kaspa-btn {
   padding: 5px 12px;
   border: 1px solid #9fb3c8;
@@ -63,6 +98,39 @@
   font-weight: bold;
 }
 
+.kaspa-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 0;
+}
+
+.kaspa-progress[hidden] {
+  display: none;
+}
+
+.kaspa-progress-track {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e3e9ef;
+}
+
+.kaspa-progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: #2f6db3;
+  transition: width 0.3s ease;
+}
+
+.kaspa-progress-text {
+  min-width: 3em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .kaspa-panel-body {
   padding: 10px 12px;
   white-space: pre-wrap;
@@ -91,4 +159,251 @@
   background: rgba(31, 45, 61, 0.92);
   color: #fff;
   font-size: 13px;
+}
+
+/* ---------- 画面改善 ---------- */
+.kaspa-hidden {
+  display: none !important;
+}
+
+.kaspa-sub {
+  color: #5a6b7b;
+  font-size: 12px;
+}
+
+.kaspa-empty {
+  margin: 4px 0;
+  color: #5a6b7b;
+}
+
+.kaspa-scroll {
+  overflow-x: auto;
+}
+
+.kaspa-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1b5ea6;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kaspa-badge,
+.kaspa-missing,
+.kaspa-new {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #e3e9ef;
+  color: #1f2d3d;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.kaspa-lv-over .kaspa-badge,
+.kaspa-lv-today .kaspa-badge {
+  background: #c62828;
+  color: #fff;
+}
+
+.kaspa-lv-soon .kaspa-badge {
+  background: #f2b33d;
+  color: #1f2d3d;
+}
+
+.kaspa-lv-near .kaspa-badge {
+  background: #fdf0c4;
+}
+
+.kaspa-missing {
+  border: 1px solid #c62828;
+  background: #fff;
+  color: #c62828;
+  line-height: 16px;
+}
+
+.kaspa-new {
+  margin-left: 4px;
+  background: #c62828;
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.kaspa-board,
+.kaspa-attendance {
+  margin: 0 0 16px;
+  color: #1f2d3d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.kaspa-board {
+  padding: 8px 12px;
+  border: 1px solid #c9d6e3;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.kaspa-board > summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.kaspa-board h3 {
+  margin: 8px 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+}
+
+.kaspa-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kaspa-termbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kaspa-termtag {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid #9fb3c8;
+  border-radius: 3px;
+  color: #5a6b7b;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.kaspa-deadlines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kaspa-deadlines li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 3px 0;
+}
+
+.kaspa-date {
+  min-width: 5.5em;
+}
+
+.kaspa-timetable,
+.kaspa-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.kaspa-timetable {
+  min-width: 640px;
+  table-layout: fixed;
+}
+
+.kaspa-timetable th,
+.kaspa-timetable td,
+.kaspa-table th,
+.kaspa-table td {
+  padding: 4px 6px;
+  border: 1px solid #d5dee7;
+  color: #1f2d3d;
+  font-size: 12px;
+}
+
+.kaspa-timetable th,
+.kaspa-table th {
+  background: #eef3f8;
+  text-align: center;
+}
+
+.kaspa-timetable th:first-child {
+  width: 84px;
+}
+
+.kaspa-timetable td {
+  vertical-align: top;
+}
+
+.kaspa-timetable td.kaspa-today {
+  background: #fffbe8;
+}
+
+.kaspa-timetable th.kaspa-today {
+  background: #f7e6a8;
+}
+
+.kaspa-lesson + .kaspa-lesson {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #d5dee7;
+}
+
+.kaspa-others {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.kaspa-others .kaspa-lesson {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kaspa-table td {
+  text-align: center;
+}
+
+.kaspa-table td.kaspa-left {
+  text-align: left;
+}
+
+.kaspa-bad {
+  color: #c62828 !important;
+  font-weight: bold;
+}
+
+.kaspa-warn {
+  background: #fdf0c4;
+  font-weight: bold;
+}
+
+.kaspa-rowinfo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  white-space: normal;
+}
+
+tr.kaspa-row-missing > td {
+  background: #fff5f5 !important;
+}
+
+.kaspa-num {
+  width: 5em;
+}
+
+.kaspa-search {
+  width: min(320px, 100%);
+  padding: 4px 8px;
 }

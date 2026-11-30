@@ -4,6 +4,11 @@
 
   K.DEFAULT_SETTINGS = {
     backReplace: true, // ブラウザの戻る → カスパの戻る
+    escBack: true, // Esc キー → カスパの戻る
+    homeBoard: true, // ホームの締切・時間割ボード
+    listEnhance: true, // 課題・テスト一覧の締切表示
+    attendance: true, // 出席の集計
+    bulletin: true, // 掲示板の絞り込み
     rootFolder: 'カスパ' // ダウンロード先(既定のダウンロードフォルダ配下)
   };
 
@@ -70,6 +75,29 @@
   };
 
   K.isErrorPage = () => document.title === 'Error Page';
+
+  // 画面に表示されている要素か
+  // (カスパのダイアログは position: fixed で、offsetParent では判定できない)
+  K.isVisible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+
+  // 「サーバーとの通信中にエラーが発生しました」(カスパの ajaxErrorDlg)のような通信エラーが画面に出ていれば、その文言
+  // (資料名などを誤検知しないよう「発生」まで含めて見る)
+  const SERVER_ERROR = /サーバー?(との|への|に)?.{0,4}(接続|通信).{0,6}エラーが.{0,4}発生/;
+  K.getServerError = () => {
+    const line = (document.body.innerText || '').split('\n').find((s) => SERVER_ERROR.test(s));
+    return line ? line.trim() : null;
+  };
+
+  // 通信エラーのダイアログが閉じられる形なら閉じる
+  K.dismissServerError = () => {
+    for (const dlg of document.querySelectorAll('.ui-dialog')) {
+      if (!SERVER_ERROR.test(dlg.innerText) || !K.isVisible(dlg)) continue;
+      const close =
+        dlg.querySelector('.ui-dialog-titlebar-close') ||
+        [...dlg.querySelectorAll('button')].find((b) => /^(OK|閉じる)$/i.test(b.innerText.trim()));
+      if (close) close.click();
+    }
+  };
 
   // カスパのエラー/警告メッセージダイアログの中身
   K.getMessages = () =>

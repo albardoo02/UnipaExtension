@@ -13,7 +13,7 @@
   if (!K || K.backLoaded) return;
   K.backLoaded = true;
 
-  const visible = (el) => !!el && el.offsetParent !== null;
+  const visible = K.isVisible;
 
   // 一番手前に開いているダイアログ(メッセージ用の小さいものも含む)
   const topOpenDialog = () => {
@@ -87,9 +87,62 @@
     return true;
   };
 
+  // ---------- Esc キーでも戻る ----------
+  // 文字入力中・選択肢を開いているときの Esc は、入力の取り消しなど本来の動きに任せる
+  const isEditing = (el) =>
+    !!el &&
+    (el.isContentEditable ||
+      /^(TEXTAREA|SELECT)$/.test(el.tagName) ||
+      (el.tagName === 'INPUT' && !/^(button|submit|reset|image|checkbox|radio|file|range|color)$/.test(el.type)));
+
+  // プルダウン・カレンダー・メニューなど、Esc で閉じる部品が開いているか
+  const isOverlayOpen = () =>
+    [
+      ...document.querySelectorAll(
+        '.ui-selectonemenu-panel, .ui-selectcheckboxmenu-panel, .ui-autocomplete-panel, .ui-datepicker, .ui-overlaypanel, .ui-menu-dynamic, .ui-menu-overlay'
+      )
+    ].some((el) => visible(el) && !el.classList.contains('ui-datepicker-inline'));
+
+  let escBack = false; // 設定を読み終えたら有効になる
+  let lastEsc = 0;
+  // PrimeFaces 側の Esc 処理と二重に動くとダイアログを閉じた上にさらに戻ってしまうので、
+  // 先に(capture)受け取って伝播を止める。setup() の履歴用リスナーより先に登録しておく
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!escBack || e.key !== 'Escape') return;
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+      if (document.fullscreenElement || isEditing(e.target) || isOverlayOpen()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const now = Date.now();
+      if (e.repeat || now - lastEsc < 800) return; // 押しっぱなし・連打対策
+      lastEsc = now;
+      K.goBack();
+    },
+    true
+  );
+
+  // ---------- 本当に「戻る」が押されたのかの見分け ----------
+  // TOP(ロゴ)などのリンクは href="#" のまま既定動作を止めていないので、押すと URL に # が付き、
+  // 戻るを押したときと同じ popstate が起きる。これを戻ると取り違えると、TOP への移動中に
+  // 別の戻り先まで押して、移動先を上書きしてしまう
+  let lastHashClick = 0;
+  window.addEventListener(
+    'click',
+    (e) => {
+      const a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (a && a.getAttribute('href').startsWith('#')) lastHashClick = Date.now();
+    },
+    true // カスパ側の処理より先に記録する(スクリプトからの click() も含む)
+  );
+  const isHashNavigation = () => Date.now() - lastHashClick < 500;
+
   const setup = async () => {
-    const { backReplace } = await K.getSettings();
-    if (!backReplace) return;
+    const settings = await K.getSettings();
+    escBack = !!settings.escBack;
+    if (!settings.backReplace) return;
 
     // Chrome は「ユーザー操作なしに積まれた履歴」を戻るで飛ばすことがある。
     // 最初のクリック/キー入力のタイミングで履歴を1つ積み、確実に popstate を受け取れるようにする。
@@ -108,6 +161,7 @@
 
     let last = 0;
     window.addEventListener('popstate', () => {
+      if (isHashNavigation()) return;
       const now = Date.now();
       if (now - last < 800) return; // 連打対策
       last = now;

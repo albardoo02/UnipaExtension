@@ -2,12 +2,13 @@
 //
 // content script は、ダウンロードボタンを押す直前に kaspa:arm で「次に来るカスパからの
 // ダウンロード」を予約し、押した後 kaspa:wait で開始を待つ。
-// 予約に一致したダウンロードは「<保存フォルダ>/<授業名>/<資料名>/<元のファイル名>」に保存する。
+// 予約に一致したダウンロードは「<保存フォルダ>/<授業名>/<元のファイル名>」に保存する。
+// 別の資料が同じ名前を使っていれば、ファイル名の前に授業回(授業資料グループ)を付ける。
 
 const KASPA_HOST = 'ichipol.g.hiroshima-cu.ac.jp';
 const DEFAULT_SETTINGS = { backReplace: true, rootFolder: 'カスパ' };
 
-/** @type {{token:string, tabId:number|undefined, courseFolder:string, itemFolder:string, result:any, waiter:Function|null, timer:any}[]} */
+/** @type {{token:string, tabId:number|undefined, courseFolder:string, group:string, title:string, owner:string, result:any, waiter:Function|null, timer:any}[]} */
 const armed = [];
 let seq = 0;
 
@@ -29,6 +30,30 @@ function sanitizeFileName(name) {
   const m = clean.match(/^(.*?)(\.[A-Za-z0-9]{1,8})?$/);
   const base = m[1].slice(0, 120 - (m[2] || '').length);
   return (base || '_') + (m[2] || '');
+}
+
+// 保存名の候補。前から順に、ほかの資料が使っていないものを選ぶ
+function fileNameCandidates(entry, fileName) {
+  const prefixes = [entry.group || entry.title, [entry.group, entry.title].filter(Boolean).join('_')];
+  return [
+    fileName,
+    ...prefixes.filter(Boolean).map((p) => `${sanitize(p, 60)}_${fileName}`)
+  ];
+}
+
+// どの資料がどの保存名を使ったかを覚えておき、後日の別のダウンロードとも名前を取り合わないようにする。
+// 同じ資料を取り直したときは同じ名前になり、Chrome が (1) などを付ける。
+async function choosePath(entry, dir, fileName) {
+  const paths = fileNameCandidates(entry, fileName).map((n) => `${dir}/${n}`);
+  const keyOf = (p) => `owner:${p.normalize('NFC').toLowerCase()}`; // Windows は大文字小文字を区別しない
+  const owners = await chrome.storage.local.get(paths.map(keyOf));
+  const free = (p) => {
+    const owner = owners[keyOf(p)];
+    return owner === undefined || owner === entry.owner;
+  };
+  const path = paths.find(free) || paths[paths.length - 1];
+  if (free(path)) await chrome.storage.local.set({ [keyOf(path)]: entry.owner });
+  return path;
 }
 
 function isKaspaDownload(item) {
@@ -54,7 +79,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       token: `t${Date.now()}_${++seq}`,
       tabId: sender.tab && sender.tab.id,
       courseFolder: msg.courseFolder,
-      itemFolder: msg.itemFolder,
+      group: msg.group,
+      title: msg.title,
+      owner: msg.owner,
       result: null,
       waiter: null,
       timer: null
@@ -89,6 +116,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // 非同期で応答する
   }
 
+  // 始まったダウンロードの状態('in_progress' | 'interrupted' | 'complete')
+  if (msg.type === 'kaspa:state') {
+    chrome.downloads.search({ id: msg.downloadId }).then(
+      ([d]) =>
+        sendResponse(
+          d
+            ? { state: d.state, error: d.error, needsUser: !['safe', 'accepted'].includes(d.danger) }
+            : { state: 'complete' } // 履歴から消された場合は終わったものとみなす
+        ),
+      () => sendResponse({ state: 'complete' })
+    );
+    return true;
+  }
+
   if (msg.type === 'kaspa:disarm') {
     const tabId = sender.tab && sender.tab.id;
     for (const e of armed.slice()) {
@@ -114,23 +155,26 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
     suggest(); // 一括ダウンロード以外(手動ダウンロード)はそのまま
     return;
   }
-  chrome.storage.sync.get(DEFAULT_SETTINGS).then(
-    (settings) => {
+  chrome.storage.sync
+    .get(DEFAULT_SETTINGS)
+    .then((settings) => {
       const original = (item.filename || 'download').split(/[\\/]/).pop();
-      const path = [
+      const dir = [
         sanitize(settings.rootFolder || DEFAULT_SETTINGS.rootFolder),
-        sanitize(entry.courseFolder),
-        sanitize(entry.itemFolder),
-        sanitizeFileName(original)
+        sanitize(entry.courseFolder)
       ].join('/');
+      const fileName = sanitizeFileName(original);
+      // 記録を読み書きできなくても、保存自体は続ける
+      return choosePath(entry, dir, fileName).catch(() => `${dir}/${fileName}`);
+    })
+    .then((path) => {
       suggest({ filename: path, conflictAction: 'uniquify' });
       entry.result = { ok: true, downloadId: item.id, filename: path };
       if (entry.waiter) {
         entry.waiter(entry.result);
         removeEntry(entry);
       }
-    },
-    () => suggest()
-  );
+    })
+    .catch(() => suggest());
   return true; // suggest を非同期で呼ぶ
 });

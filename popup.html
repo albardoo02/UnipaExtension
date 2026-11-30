@@ -17,12 +17,33 @@
   <h1>カスパ拡張</h1>
   <label>
     <input type="checkbox" id="backReplace">
-    <span>ブラウザの「戻る」をカスパの戻る操作に置き換える<br><span class="note">変更後はカスパのページを再読み込みしてください</span></span>
+    <span>ブラウザの「戻る」をカスパの戻る操作に置き換える</span>
   </label>
+  <label>
+    <input type="checkbox" id="escBack">
+    <span>Esc キーでも戻る(ダイアログを閉じる)</span>
+  </label>
+  <label>
+    <input type="checkbox" id="homeBoard">
+    <span>ホームに締切と時間割を表示する</span>
+  </label>
+  <label>
+    <input type="checkbox" id="listEnhance">
+    <span>課題・テスト一覧に締切と状態を表示する</span>
+  </label>
+  <label>
+    <input type="checkbox" id="attendance">
+    <span>出欠状況確認に集計を表示する</span>
+  </label>
+  <label>
+    <input type="checkbox" id="bulletin">
+    <span>掲示板に絞り込みを付ける</span>
+  </label>
+  <div class="note">変更後はカスパのページを再読み込みしてください</div>
   <div class="field">
     授業資料の保存フォルダ名
     <input type="text" id="rootFolder">
-    <div class="note">ダウンロードフォルダ/〈この名前〉/授業名/資料名/ に保存します</div>
+    <div class="note">ダウンロードフォルダ/〈この名前〉/授業名/ に保存します</div>
   </div>
   <div id="saved"></div>
   <script src="popup.js"></script>
