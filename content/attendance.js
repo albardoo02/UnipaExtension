@@ -112,6 +112,7 @@
 
   let threshold = 66.6;
   let futureOnly = true;
+  let icsExport = true;
   let lastSignature = '';
 
   const budgetCell = (s) => {
@@ -187,7 +188,7 @@
         T.el('div', { class: 'kaspa-toolbar' }, [
           T.el('b', { text: '出席の集計' }),
           T.el('label', { class: 'kaspa-check' }, ['必要な出席率 ', input, ' %']),
-          T.button('授業日を.icsで保存', async () => {
+          icsExport && T.button('授業日を.icsで保存', async () => {
             const saved = await T.load('rooms', null);
             const term = T.text(document.getElementById('funcForm:kaikoNendoGakki_label'));
             const now = mainTable();
@@ -197,7 +198,7 @@
             if (events.length) T.downloadIcs('カスパ_授業日.ics', events);
             else K.toast('書き出せる授業日がありません');
           }),
-          T.check('今日以降だけ', futureOnly, (on) => {
+          icsExport && T.check('今日以降だけ', futureOnly, (on) => {
             futureOnly = on;
           })
         ]),
@@ -228,6 +229,7 @@
   (async () => {
     const settings = await K.getSettings();
     if (!settings.attendance) return;
+    icsExport = settings.icsExport;
     threshold = await T.load('attendThreshold', 66.6);
     T.watch(render);
   })();

@@ -6,7 +6,8 @@
 // 別の資料が同じ名前を使っていれば、ファイル名の前に授業回(授業資料グループ)を付ける。
 
 const KASPA_HOST = 'ichipol.g.hiroshima-cu.ac.jp';
-const DEFAULT_SETTINGS = { backReplace: true, rootFolder: 'カスパ' };
+importScripts('settings.js');
+const DEFAULT_SETTINGS = { rootFolder: globalThis.KASPA_SETTINGS.DEFAULTS.rootFolder };
 
 /** @type {{token:string, tabId:number|undefined, courseFolder:string, group:string, title:string, owner:string, result:any, waiter:Function|null, timer:any}[]} */
 const armed = [];

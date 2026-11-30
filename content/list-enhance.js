@@ -11,6 +11,7 @@
   ];
 
   let hideDone = false;
+  let icsExport = true;
 
   const readRows = (def, table) => {
     const heads = [...table.querySelectorAll('thead th')].map((th) => T.text(th.querySelector('.ui-column-title') || th));
@@ -86,7 +87,7 @@
             T.save('hideDone', on);
             render();
           }),
-          T.button('締切を.icsで保存', () => {
+          icsExport && T.button('締切を.icsで保存', () => {
             const course = K.getCourse() || '';
             const events = readRows(def, table)
               .filter((r) => !r.done && r.limit && r.limit.date > new Date())
@@ -105,8 +106,9 @@
   };
 
   (async () => {
-    const { listEnhance } = await K.getSettings();
-    if (!listEnhance) return;
+    const settings = await K.getSettings();
+    if (!settings.listEnhance) return;
+    icsExport = settings.icsExport;
     hideDone = await T.load('hideDone', false);
     T.watch(render);
   })();

@@ -75,8 +75,8 @@
   K.term = { readTimetable, termsOf, currentTerm, load: () => T.load(TERMS_KEY, {}) };
 
   (async () => {
-    const { homeBoard } = await K.getSettings();
-    if (!homeBoard) return;
+    const { termSplit } = await K.getSettings();
+    if (!termSplit) return;
     T.watch(() => {
       if (document.querySelector('fieldset.colGakki .jugyo-info')) importTimetable();
     });

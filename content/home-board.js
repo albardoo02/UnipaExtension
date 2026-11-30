@@ -155,6 +155,31 @@
       })
     ]);
 
+  const deadlineSection = (deadlines) => [
+    T.el('div', { class: 'kaspa-board-head' }, [
+      T.el('h3', { text: '締切' }),
+      settings.icsExport && deadlines.length
+        ? T.button('締切を.icsで保存', () =>
+            T.downloadIcs(
+              'カスパ_締切.ics',
+              readDeadlines().map((d) => T.deadlineEvent(d.title, d.parsed, d.from, `home|${d.kind}|${d.title}|${d.from}`))
+            )
+          )
+        : null
+    ]),
+    deadlineList(deadlines),
+    T.el('p', { class: 'kaspa-sub', text: 'カスパのホームに出ている期限だけです。授業ごとの課題は各授業の課題提出で確認してください。' })
+  ];
+
+  const timetableSection = (lessons, term, terms, current) => [
+    T.el('div', { class: 'kaspa-board-head' }, [
+      T.el('h3', { text: '時間割' }),
+      !settings.termSplit ? null : terms.length ? termBar(terms, current) : term ? termHint() : null
+    ]),
+    timetable(lessons)
+  ];
+
+  let settings = {};
   let open = true;
   let lastSignature = '';
   let view = null; // null: 自動(今のターム) / ターム番号 / 'all'
@@ -168,7 +193,7 @@
     const deadlines = readDeadlines();
     if (!allLessons.length && !deadlines.length) return; // 描き直しの途中
     const term = T.text(document.querySelector('#portalCont .currentNendo'));
-    const map = termMaps[term];
+    const map = settings.termSplit ? termMaps[term] : undefined;
     const terms = map ? K.term.termsOf(term) : [];
     const dates = courseDates && courseDates.term === term ? courseDates.dates : null;
     const started = allLessons.filter((l) => l.rate).map((l) => l.title);
@@ -196,26 +221,12 @@
     if (board && signature === lastSignature) return;
     lastSignature = signature;
 
+    const { boardDeadlines, boardTimetable } = settings;
+    const heading = [boardDeadlines && '締切', boardTimetable && '時間割'].filter(Boolean).join('と');
     const details = T.el('details', { class: 'kaspa-board', open }, [
-      T.el('summary', { text: `締切と時間割${term ? `(${term})` : ''}` }),
-      T.el('div', { class: 'kaspa-board-head' }, [
-        T.el('h3', { text: '締切' }),
-        deadlines.length
-          ? T.button('締切を.icsで保存', () =>
-              T.downloadIcs(
-                'カスパ_締切.ics',
-                readDeadlines().map((d) => T.deadlineEvent(d.title, d.parsed, d.from, `home|${d.kind}|${d.title}|${d.from}`))
-              )
-            )
-          : null
-      ]),
-      deadlineList(deadlines),
-      T.el('p', { class: 'kaspa-sub', text: 'カスパのホームに出ている期限だけです。授業ごとの課題は各授業の課題提出で確認してください。' }),
-      T.el('div', { class: 'kaspa-board-head' }, [
-        T.el('h3', { text: '時間割' }),
-        terms.length ? termBar(terms, current) : term ? termHint() : null
-      ]),
-      timetable(lessons)
+      T.el('summary', { text: `${heading}${term ? `(${term})` : ''}` }),
+      ...(boardDeadlines ? deadlineSection(deadlines) : []),
+      ...(boardTimetable ? timetableSection(lessons, term, terms, current) : [])
     ]);
     details.addEventListener('toggle', () => {
       open = details.open;
@@ -231,8 +242,8 @@
   };
 
   (async () => {
-    const { homeBoard } = await K.getSettings();
-    if (!homeBoard) return;
+    settings = await K.getSettings();
+    if (!settings.homeBoard || (!settings.boardDeadlines && !settings.boardTimetable)) return;
     open = await T.load('boardOpen', true);
     termMaps = await K.term.load();
     courseDates = await T.load('courseDates', null);

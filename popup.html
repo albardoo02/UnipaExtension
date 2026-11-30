@@ -4,52 +4,21 @@
   <meta charset="utf-8">
   <title>カスパ拡張</title>
   <style>
-    body { width: 300px; margin: 0; padding: 12px 14px; font: 13px/1.5 system-ui, sans-serif; color: #1f2d3d; }
+    body { width: 280px; margin: 0; padding: 12px 14px; font: 13px/1.5 system-ui, sans-serif; color: #1f2d3d; background: #fff; }
     h1 { margin: 0 0 10px; font-size: 14px; }
-    label { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
-    .field { margin: 10px 0; }
-    .field input { width: 100%; box-sizing: border-box; padding: 4px 6px; margin-top: 4px; }
-    .note { color: #5a6b7b; font-size: 12px; }
-    #saved { color: #2f7d32; font-size: 12px; min-height: 1em; }
+    .item { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+    button { width: 100%; margin-top: 6px; padding: 6px; font: inherit; cursor: pointer; }
+    #status { color: #2f7d32; font-size: 12px; min-height: 3em; }
+    #status.error { color: #b3261e; }
   </style>
 </head>
 <body>
   <h1>カスパ拡張</h1>
-  <label>
-    <input type="checkbox" id="backReplace">
-    <span>ブラウザの「戻る」をカスパの戻る操作に置き換える</span>
-  </label>
-  <label>
-    <input type="checkbox" id="escBack">
-    <span>Esc キーでも戻る(ダイアログを閉じる)</span>
-  </label>
-  <label>
-    <input type="checkbox" id="enterKey">
-    <span>Enter キーで検索などのボタンを押す</span>
-  </label>
-  <label>
-    <input type="checkbox" id="homeBoard">
-    <span>ホームに締切と時間割を表示する</span>
-  </label>
-  <label>
-    <input type="checkbox" id="listEnhance">
-    <span>課題・テスト一覧に締切と状態を表示する</span>
-  </label>
-  <label>
-    <input type="checkbox" id="attendance">
-    <span>出欠状況確認に集計を表示する</span>
-  </label>
-  <label>
-    <input type="checkbox" id="bulletin">
-    <span>掲示板に絞り込みを付ける</span>
-  </label>
-  <div class="note">変更後はカスパのページを再読み込みしてください</div>
-  <div class="field">
-    授業資料の保存フォルダ名
-    <input type="text" id="rootFolder">
-    <div class="note">ダウンロードフォルダ/〈この名前〉/授業名/ に保存します</div>
-  </div>
-  <div id="saved"></div>
+  <div id="settings"></div>
+  <button type="button" id="open">すべての設定を開く</button>
+  <div id="status" role="status"></div>
+  <script src="settings.js"></script>
+  <script src="settings-ui.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -2,16 +2,7 @@
 (() => {
   const K = (globalThis.KASPA = globalThis.KASPA || {});
 
-  K.DEFAULT_SETTINGS = {
-    backReplace: true, // ブラウザの戻る → カスパの戻る
-    escBack: true, // Esc キー → カスパの戻る
-    enterKey: true, // Enter キー → 検索などのボタン
-    homeBoard: true, // ホームの締切・時間割ボード
-    listEnhance: true, // 課題・テスト一覧の締切表示
-    attendance: true, // 出席の集計
-    bulletin: true, // 掲示板の絞り込み
-    rootFolder: 'カスパ' // ダウンロード先(既定のダウンロードフォルダ配下)
-  };
+  const { DEFAULTS, resolve } = globalThis.KASPA_SETTINGS; // settings.js
 
   K.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,11 +11,11 @@
     globalThis.__kaspaShim ? globalThis.__kaspaShim.send(msg) : chrome.runtime.sendMessage(msg);
 
   K.getSettings = async () => {
-    if (globalThis.__kaspaShim) return { ...K.DEFAULT_SETTINGS, ...globalThis.__kaspaShim.settings };
+    if (globalThis.__kaspaShim) return resolve(globalThis.__kaspaShim.settings);
     try {
-      return { ...K.DEFAULT_SETTINGS, ...(await chrome.storage.sync.get(K.DEFAULT_SETTINGS)) };
+      return resolve(await chrome.storage.sync.get(DEFAULTS));
     } catch (e) {
-      return { ...K.DEFAULT_SETTINGS };
+      return resolve({});
     }
   };
 

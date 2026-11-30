@@ -270,8 +270,10 @@
     }
   };
 
+  let rowSelect = true;
   const injectListUi = () => {
     injectToolbar();
+    if (!rowSelect) return;
     injectRowChecks();
     syncSelectionUi();
   };
@@ -306,6 +308,7 @@
       const unreadOnly = bar.querySelector('[data-act="unread"]').checked;
       start({ unreadOnly }).catch((e) => fail(e));
     });
+    if (!rowSelect) bar.querySelector('[data-act="start-selected"]').parentElement.remove();
     table.parentElement.insertBefore(bar, table);
   };
 
@@ -687,7 +690,13 @@
     await runStep(job);
   };
 
-  const init = () => {
+  const init = async () => {
+    const settings = await K.getSettings();
+    rowSelect = settings.rowSelect;
+    if (!settings.bulkDownload) {
+      resume(); // 途中でオフにされても、実行中の分は最後まで進める
+      return;
+    }
     if (isListPage()) {
       injectListUi();
       offerResume();

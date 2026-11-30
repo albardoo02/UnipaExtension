@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>カスパ拡張の設定</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2d3d; --sub: #56677a; --line: #d5dfe9; --bg: #f4f8fc; --card: #fff; --ok: #2f7d32; --bad: #b3261e; --accent: #005f8f; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e4eaf0; --sub: #a5b4c3; --line: #3a4856; --bg: #161d24; --card: #1f2830; --ok: #7cc77f; --bad: #ff8a80; --accent: #62b5e0; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 system-ui, sans-serif; accent-color: var(--accent); }
+    main { max-width: 640px; margin: 0 auto; padding: 28px 16px 80px; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    h2 { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--sub); border-bottom: 1px solid var(--line); }
+    section { margin: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px 10px calc(16px + var(--depth, 0) * 26px); cursor: pointer; }
+    .item + .item, .field { border-top: 1px solid var(--line); }
+    .item:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+    .item input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; }
+    .item:has(input:disabled) { opacity: .5; cursor: default; }
+    .text { display: flex; flex-direction: column; }
+    .name { font-weight: 600; }
+    .note { color: var(--sub); font-size: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; padding: 10px 16px 12px; }
+    .field input { padding: 6px 8px; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 4px; }
+    button { padding: 6px 12px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+    #status:empty { display: none; }
+    #status { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ok); box-shadow: 0 2px 10px rgb(0 0 0 / .18); }
+    #status.error { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>カスパ拡張の設定</h1>
+    <div class="note">変更はすぐに保存されます。開いているカスパのページには、再読み込みすると反映されます。</div>
+    <div id="settings"></div>
+    <button type="button" id="reset">初期設定に戻す</button>
+  </main>
+  <div id="status" role="status"></div>
+  <script src="settings.js"></script>
+  <script src="settings-ui.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
