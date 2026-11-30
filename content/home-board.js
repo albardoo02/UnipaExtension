@@ -1,4 +1,4 @@
-// ホームに、期限の近い順の一覧と週の時間割をまとめて表示する
+// ホームに、期限の近い順の一覧・お知らせ・週の時間割をまとめて表示する
 // ホームの画面に元から入っている情報だけを使い、通信はしない
 (() => {
   const K = globalThis.KASPA;
@@ -6,6 +6,7 @@
   K.homeBoardLoaded = true;
   const T = K.T;
   const CP_TITLE = 'クラスプロファイルトップ画面を表示します。';
+  const COLORS = 16; // style.css の kaspa-color-N の数
   const lessonAreas = () => [...document.querySelectorAll('#portalLessonList .lessonArea')];
   const cpButton = (area) => [...area.querySelectorAll('button')].find((b) => b.title === CP_TITLE);
 
@@ -24,6 +25,45 @@
       })
       .filter(Boolean)
       .sort((a, b) => a.parsed.date - b.parsed.date);
+
+  // 「重要」タブの掲示
+  const readNotices = () =>
+    [...document.querySelectorAll('.dispTab_1 .ui-datalist-item')]
+      .map((li) => {
+        const link = li.querySelector('a.textTitle');
+        if (!link) return null;
+        const from = [...li.querySelectorAll('.textFrom')].map(T.text).find((s) => /[^\s[\]：／]/.test(s)) || '';
+        return {
+          kind: T.text(li.querySelector('.signPortal')),
+          title: T.text(link),
+          from,
+          parsed: T.parseDate(T.text(li.querySelector('.textDate'))),
+          isNew: !!li.querySelector('.newInfo'),
+          link
+        };
+      })
+      .filter(Boolean);
+
+  // インフォメーションの赤い印(件数、または数字のない印)。
+  // 同じボタンが日表示と月表示のタブに 1 つずつあるので、見えている方を使う
+  const infoButtons = () =>
+    [...document.querySelectorAll('#funcForm .infoBtn')]
+      .map((box) => ({
+        label: T.text(box.querySelector('.span')),
+        mark: box.querySelector('.newNumber'),
+        link: box.querySelector('a.ui-commandlink'),
+        shown: K.isVisible(box)
+      }))
+      .filter((b) => b.label && b.link)
+      .sort((a, b) => b.shown - a.shown);
+  const readCounts = () => {
+    const out = new Map();
+    for (const b of infoButtons()) {
+      const n = b.mark && T.text(b.mark);
+      if (b.mark && n !== '0' && !out.has(b.label)) out.set(b.label, n ? `${n}件` : '新着');
+    }
+    return [...out].map(([label, count]) => ({ label, count }));
+  };
 
   const readLessons = () =>
     lessonAreas().map((area, index) => {
@@ -53,6 +93,17 @@
     if (now) now.link.click();
   };
 
+  const openNotice = (item) => {
+    if (K.isAjaxBusy() || K.isJobRunning()) return;
+    const now = readNotices().find((n) => n.title === item.title && n.from === item.from);
+    if (now) now.link.click();
+  };
+  const openInfo = (label) => {
+    if (K.isAjaxBusy() || K.isJobRunning()) return;
+    const now = infoButtons().find((b) => b.label === label);
+    if (now) now.link.click();
+  };
+
   const deadlineList = (items) => {
     if (!items.length) return T.el('p', { class: 'kaspa-empty', text: 'ホームに出ている期限はありません' });
     return T.el(
@@ -77,7 +128,7 @@
   };
 
   const lessonChip = (l) =>
-    T.el('div', { class: 'kaspa-lesson' }, [
+    T.el('div', { class: `kaspa-lesson${l.color === undefined ? '' : ` kaspa-colored kaspa-color-${l.color}`}` }, [
       T.el('button', {
         type: 'button',
         class: 'kaspa-link',
@@ -171,6 +222,53 @@
     T.el('p', { class: 'kaspa-sub', text: 'カスパのホームに出ている期限だけです。授業ごとの課題は各授業の課題提出で確認してください。' })
   ];
 
+  const noticeSection = (notices, counts) => [
+    T.el('div', { class: 'kaspa-board-head' }, [
+      T.el('h3', { text: 'お知らせ' }),
+      counts.length
+        ? T.el(
+            'div',
+            { class: 'kaspa-termbar' },
+            counts.map((c) => T.button(`${c.label} ${c.count}`, () => openInfo(c.label)))
+          )
+        : null
+    ]),
+    notices.length
+      ? T.el(
+          'ul',
+          { class: 'kaspa-deadlines' },
+          notices.map((n) =>
+            T.el('li', {}, [
+              n.kind ? T.el('span', { class: 'kaspa-badge', text: n.kind }) : null,
+              n.parsed ? T.el('span', { class: 'kaspa-date', text: T.formatDate(n.parsed.date, n.parsed.allDay) }) : null,
+              T.el('button', {
+                type: 'button',
+                class: 'kaspa-link',
+                text: n.title,
+                title: 'カスパで開く',
+                onclick: () => openNotice(n)
+              }),
+              n.isNew ? T.el('span', { class: 'kaspa-new', text: 'NEW' }) : null,
+              n.from ? T.el('span', { class: 'kaspa-sub', text: n.from }) : null
+            ])
+          )
+        )
+      : T.el('p', { class: 'kaspa-empty', text: '重要な掲示はありません' })
+  ];
+
+  // 元の欄は、ボードで全部見られるときだけ隠す(要素は読み取りに使うので消さない)
+  const applySupport = (notices, deadlines) => {
+    const all = (n) => document.querySelectorAll(`.dispTab_${n} .ui-datalist-item`).length;
+    const hide =
+      settings.hideSupport &&
+      settings.boardNotices &&
+      settings.boardDeadlines &&
+      open &&
+      all(1) === notices.length &&
+      all(2) === deadlines.length;
+    document.documentElement.classList.toggle('kaspa-hide-support', !!hide);
+  };
+
   const timetableSection = (lessons, term, terms, current) => [
     T.el('div', { class: 'kaspa-board-head' }, [
       T.el('h3', { text: '時間割' }),
@@ -191,7 +289,10 @@
     if (!wrap || !document.querySelector('#funcForm .infoBtn')) return;
     const allLessons = readLessons();
     const deadlines = readDeadlines();
-    if (!allLessons.length && !deadlines.length) return; // 描き直しの途中
+    const notices = readNotices();
+    const counts = settings.boardNotices ? readCounts() : [];
+    if (!allLessons.length && !deadlines.length && !notices.length) return; // 描き直しの途中
+    applySupport(notices, deadlines);
     const term = T.text(document.querySelector('#portalCont .currentNendo'));
     const map = settings.termSplit ? termMaps[term] : undefined;
     const terms = map ? K.term.termsOf(term) : [];
@@ -206,6 +307,11 @@
     else if (view === null) view = current || 'all';
     // 印のない授業(通し・集中)と、取り込み後に増えた授業は、どのタームでも出す
     for (const l of allLessons) l.term = (map && map[l.title]) || 0;
+    if (settings.courseColors) {
+      // タームを切り替えても色が変わらないよう、学期のすべての授業で決める
+      const colors = T.assignColors(allLessons.map((l) => l.title), COLORS);
+      for (const l of allLessons) l.color = colors.get(l.title);
+    }
     const lessons = allLessons.filter((l) => view === 'all' || !l.term || l.term === view);
 
     const signature = JSON.stringify([
@@ -215,22 +321,26 @@
       new Date().toDateString(),
       term,
       lessons,
+      counts,
+      notices.map((n) => [n.title, n.from, n.isNew]),
       deadlines.map((d) => [d.kind, d.title, d.parsed.date.getTime()])
     ]);
     const board = wrap.querySelector(':scope > .kaspa-board');
     if (board && signature === lastSignature) return;
     lastSignature = signature;
 
-    const { boardDeadlines, boardTimetable } = settings;
-    const heading = [boardDeadlines && '締切', boardTimetable && '時間割'].filter(Boolean).join('と');
+    const { boardDeadlines, boardNotices, boardTimetable } = settings;
+    const heading = [boardDeadlines && '締切', boardNotices && 'お知らせ', boardTimetable && '時間割'].filter(Boolean).join('・');
     const details = T.el('details', { class: 'kaspa-board', open }, [
       T.el('summary', { text: `${heading}${term ? `(${term})` : ''}` }),
       ...(boardDeadlines ? deadlineSection(deadlines) : []),
+      ...(boardNotices ? noticeSection(notices, counts) : []),
       ...(boardTimetable ? timetableSection(lessons, term, terms, current) : [])
     ]);
     details.addEventListener('toggle', () => {
       open = details.open;
       T.save('boardOpen', open);
+      applySupport(readNotices(), readDeadlines());
     });
     if (board) board.replaceWith(details);
     else wrap.prepend(details);
@@ -243,7 +353,7 @@
 
   (async () => {
     settings = await K.getSettings();
-    if (!settings.homeBoard || (!settings.boardDeadlines && !settings.boardTimetable)) return;
+    if (!settings.homeBoard || (!settings.boardDeadlines && !settings.boardNotices && !settings.boardTimetable)) return;
     open = await T.load('boardOpen', true);
     termMaps = await K.term.load();
     courseDates = await T.load('courseDates', null);

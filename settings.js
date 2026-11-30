@@ -3,7 +3,7 @@
 (() => {
   if (globalThis.KASPA_SETTINGS) return;
 
-  // parent: その機能がオンのときだけ意味を持つ / popup: ポップアップにも出す
+  // parent: その機能がオンのときだけ意味を持つ / popup: ポップアップにも出す / off: 既定でオフ
   const GROUPS = [
     {
       title: '操作',
@@ -38,15 +38,40 @@
     {
       title: 'ホーム',
       items: [
-        { key: 'homeBoard', label: '締切と時間割のボード', note: 'ホームの上部に表示します。', popup: true },
+        { key: 'homeBoard', label: '締切・お知らせ・時間割のボード', note: 'ホームの上部に表示します。', popup: true },
         { key: 'boardDeadlines', parent: 'homeBoard', label: '締切を表示', note: 'ホームに出ている期限を、近い順に並べます。' },
+        {
+          key: 'boardNotices',
+          parent: 'homeBoard',
+          label: 'お知らせを表示',
+          note: 'ホームの「重要」の掲示と、インフォメーションの件数を表示します。'
+        },
         { key: 'boardTimetable', parent: 'homeBoard', label: '時間割を表示', note: '週の時間割に、教室や出席率を表示します。' },
+        {
+          key: 'courseColors',
+          parent: 'boardTimetable',
+          label: '授業を色分け',
+          note: '時間割の授業に、授業ごとの色を付けます。'
+        },
         {
           key: 'termSplit',
           parent: 'boardTimetable',
           label: 'ターム別に分ける',
           note: '今のタームの授業だけを表示します。学期ごとに一度、学生時間割表を開くと使えます。'
         }
+      ]
+    },
+    {
+      title: '不要な欄を隠す',
+      items: [
+        {
+          key: 'hideSupport',
+          off: true,
+          label: 'ホームの元の「重要・期限あり」欄',
+          note: 'ボードを開いて締切とお知らせの両方を表示しているときだけ隠します。読み取れない項目があれば隠しません。'
+        },
+        { key: 'hideLoginInfo', off: true, label: 'ログイン者名と前回ログイン日時', note: '画面上部の表示を隠します。' },
+        { key: 'hideFooter', off: true, label: 'フッター', note: '画面下部のサイトマップや著作権表示を隠します。' }
       ]
     },
     {
@@ -71,9 +96,9 @@
   ];
 
   const ITEMS = GROUPS.flatMap((g) => g.items);
-  // オン/オフはすべて既定でオン
+  // off を付けたもの以外は既定でオン
   const DEFAULTS = {
-    ...Object.fromEntries(ITEMS.map((i) => [i.key, true])),
+    ...Object.fromEntries(ITEMS.map((i) => [i.key, !i.off])),
     rootFolder: 'カスパ' // ダウンロード先(既定のダウンロードフォルダ配下)
   };
 

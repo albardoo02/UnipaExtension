@@ -111,6 +111,22 @@
     5: ['16:20', '17:50'],
     6: ['18:00', '19:30']
   };
+  // 授業ごとの色(0〜count-1)を決める。授業名から選び、重なったら空いている隣の色にずらす。
+  // 授業が count より多いときだけ、同じ色を使い回す
+  T.assignColors = (titles, count) => {
+    const out = new Map();
+    const used = new Set();
+    for (const title of [...new Set(titles)].sort()) {
+      let h = 5381;
+      for (const ch of title) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0;
+      let c = h % count;
+      if (used.size < count) while (used.has(c)) c = (c + 1) % count;
+      used.add(c);
+      out.set(title, c);
+    }
+    return out;
+  };
+
   // "月4 火4" / "月 4／火 4" → [{ day: '月', period: 4 }, ...]
   T.parseSlots = (s) =>
     [...String(s || '').matchAll(/([月火水木金土日])\s*(\d+)/g)].map((m) => ({ day: m[1], period: +m[2] }));

@@ -166,6 +166,17 @@
   display: none !important;
 }
 
+.kaspa-hide-support #portalSupport,
+.kaspa-hide-footer .footerArea {
+  display: none !important;
+}
+
+/* ヘッダーの並びを崩さないよう、場所は残す */
+.kaspa-hide-login-info #headerForm .loginInfo,
+.kaspa-hide-login-info #headerForm .loginInfo * {
+  visibility: hidden !important;
+}
+
 .kaspa-sub {
   color: #5a6b7b;
   font-size: 12px;
@@ -366,6 +377,93 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.kaspa-lesson.kaspa-colored {
+  padding: 2px 4px 2px 6px;
+  border-left: 4px solid var(--kaspa-accent);
+  border-radius: 3px;
+  background: var(--kaspa-tint);
+}
+
+.kaspa-color-0 {
+  --kaspa-accent: #2563eb;
+  --kaspa-tint: #eef4ff;
+}
+
+.kaspa-color-1 {
+  --kaspa-accent: #d97706;
+  --kaspa-tint: #fff6e5;
+}
+
+.kaspa-color-2 {
+  --kaspa-accent: #059669;
+  --kaspa-tint: #e9f9f2;
+}
+
+.kaspa-color-3 {
+  --kaspa-accent: #db2777;
+  --kaspa-tint: #fdf0f7;
+}
+
+.kaspa-color-4 {
+  --kaspa-accent: #7c3aed;
+  --kaspa-tint: #f5f1ff;
+}
+
+.kaspa-color-5 {
+  --kaspa-accent: #65a30d;
+  --kaspa-tint: #f3fae5;
+}
+
+.kaspa-color-6 {
+  --kaspa-accent: #0891b2;
+  --kaspa-tint: #e8f8fb;
+}
+
+.kaspa-color-7 {
+  --kaspa-accent: #dc2626;
+  --kaspa-tint: #fef1f1;
+}
+
+.kaspa-color-8 {
+  --kaspa-accent: #92400e;
+  --kaspa-tint: #f8f0ea;
+}
+
+.kaspa-color-9 {
+  --kaspa-accent: #475569;
+  --kaspa-tint: #f1f4f8;
+}
+
+.kaspa-color-10 {
+  --kaspa-accent: #a21caf;
+  --kaspa-tint: #fbf0fd;
+}
+
+.kaspa-color-11 {
+  --kaspa-accent: #ca8a04;
+  --kaspa-tint: #fdf9e0;
+}
+
+.kaspa-color-12 {
+  --kaspa-accent: #1e3a8a;
+  --kaspa-tint: #e9eef9;
+}
+
+.kaspa-color-13 {
+  --kaspa-accent: #ea580c;
+  --kaspa-tint: #fff0e8;
+}
+
+.kaspa-color-14 {
+  --kaspa-accent: #0f766e;
+  --kaspa-tint: #e3f5f3;
+}
+
+.kaspa-color-15 {
+  --kaspa-accent: #fb7185;
+  --kaspa-tint: #fff0f2;
 }
 
 .kaspa-table td {
