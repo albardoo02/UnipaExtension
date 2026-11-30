@@ -96,12 +96,12 @@
       (el.tagName === 'INPUT' && !/^(button|submit|reset|image|checkbox|radio|file|range|color)$/.test(el.type)));
 
   // プルダウン・カレンダー・メニューなど、Esc で閉じる部品が開いているか
-  const isOverlayOpen = () =>
+  const isOverlayOpen = (K.isOverlayOpen = () =>
     [
       ...document.querySelectorAll(
         '.ui-selectonemenu-panel, .ui-selectcheckboxmenu-panel, .ui-autocomplete-panel, .ui-datepicker, .ui-overlaypanel, .ui-menu-dynamic, .ui-menu-overlay'
       )
-    ].some((el) => visible(el) && !el.classList.contains('ui-datepicker-inline'));
+    ].some((el) => visible(el) && !el.classList.contains('ui-datepicker-inline')));
 
   let escBack = false; // 設定を読み終えたら有効になる
   let lastEsc = 0;

@@ -5,6 +5,7 @@
   K.DEFAULT_SETTINGS = {
     backReplace: true, // ブラウザの戻る → カスパの戻る
     escBack: true, // Esc キー → カスパの戻る
+    enterKey: true, // Enter キー → 検索などのボタン
     homeBoard: true, // ホームの締切・時間割ボード
     listEnhance: true, // 課題・テスト一覧の締切表示
     attendance: true, // 出席の集計

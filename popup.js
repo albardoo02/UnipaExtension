@@ -1,4 +1,4 @@
-const DEFAULTS = { backReplace: true, escBack: true, homeBoard: true, listEnhance: true, attendance: true, bulletin: true, rootFolder: 'カスパ' };
+const DEFAULTS = { backReplace: true, escBack: true, enterKey: true, homeBoard: true, listEnhance: true, attendance: true, bulletin: true, rootFolder: 'カスパ' };
 const TOGGLES = Object.keys(DEFAULTS).filter((k) => typeof DEFAULTS[k] === 'boolean');
 const $ = (id) => document.getElementById(id);
 
