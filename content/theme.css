@@ -129,6 +129,12 @@ html.kaspa-theme-notebook body {
   color: #26386b;
 }
 
+/* 罫線は余白だけに見せ、中身の後ろには紙の色を敷く(カスパの欄は背景が透明なものが多い) */
+html.kaspa-theme-notebook body form:not(#headerForm),
+html.kaspa-theme-notebook #mainWrapBottomPortal {
+  background-color: #fffdf6 !important;
+}
+
 html.kaspa-theme-notebook body *:not(.ui-icon, [class*='fa-'], [class*='pi-'], [class*='material-icons']) {
   font-family: 'UD デジタル 教科書体 NK-R', 'UD Digi Kyokasho NK-R', 'Klee', 'Hiragino Maru Gothic ProN', cursive !important;
 }
