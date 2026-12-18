@@ -8,6 +8,32 @@
     return e;
   };
 
+  // フォントの選択肢。総称は PC に合わせてブラウザが選ぶ
+  const GENERIC_FONTS = [
+    ['sans-serif', 'ゴシック体(標準)'],
+    ['serif', '明朝体(標準)'],
+    ['monospace', '等幅(標準)']
+  ];
+  const cssFont = (name) =>
+    !name ? '' : GENERIC_FONTS.some(([v]) => v === name) ? name : `"${name.replace(/["\\]/g, '')}", sans-serif`;
+  // この PC に入っているフォント(chrome.fontSettings。使えなければ空)
+  let fontList = null;
+  const loadFonts = () =>
+    (fontList ||= new Promise((resolve) => {
+      try {
+        chrome.fontSettings.getFontList((list) =>
+          // CSS には fontId(英語名のことが多い)を使い、表示は displayName(日本語名)にする
+          resolve(
+            [...new Map((list || []).map((f) => [f.fontId, f.displayName || f.fontId]))]
+              .map(([id, name]) => ({ id, name }))
+              .sort((a, b) => a.name.localeCompare(b.name, 'ja'))
+          )
+        );
+      } catch (e) {
+        resolve([]);
+      }
+    }));
+
   const depthOf = (item) => (item.parent ? 1 + depthOf(ITEMS.find((i) => i.key === item.parent)) : 0);
 
   // root に項目を並べる。full: 説明と下位の項目も出す
@@ -15,6 +41,7 @@
     const boxes = new Map();
     const inputs = new Map(); // チェックボックス以外の項目
     let folder = null;
+    let last = DEFAULTS; // 最後に表示した設定(フォント一覧が後から届いたときに選び直す)
     let timer = null;
 
     const say = (text, isError) => {
@@ -25,10 +52,20 @@
     };
 
     const show = (values) => {
+      last = values;
       for (const [key, box] of boxes) box.checked = !!values[key];
       if (folder && document.activeElement !== folder) folder.value = values.rootFolder;
       for (const [key, input] of inputs) {
-        if (document.activeElement !== input) input.value = values[key];
+        if (document.activeElement !== input) {
+          // 一覧にないフォント(消したものなど)も、選ばれていることがわかるよう足しておく
+          // (一覧が届く前は、まだ判断しない)
+          const ready = input.dataset.ready === '1';
+          if (ready && values[key] && ![...input.options].some((o) => o.value === values[key])) {
+            input.append(el('option', { value: values[key], textContent: `${values[key]}(見つかりません)` }));
+          }
+          input.value = values[key];
+        }
+        if (key === 'font' && preview) preview.style.fontFamily = cssFont(values[key]);
         // when の条件に合わないときは操作できなくする
         const f = FIELDS.find((x) => x.key === key);
         input.disabled = !!f.when && Object.entries(f.when).some(([k, v]) => values[k] !== v);
@@ -45,7 +82,7 @@
     const save = async (change) => {
       try {
         await chrome.storage.sync.set(change);
-        const live = Object.keys(change).every((k) => k === 'theme' || k === 'themeColor');
+        const live = Object.keys(change).every((k) => ['theme', 'themeColor', 'font'].includes(k));
         say(live ? '保存しました。開いているカスパのページにもすぐ反映されます' : '保存しました。カスパのページを再読み込みすると反映されます');
       } catch (e) {
         say('保存できませんでした。少し待ってからやり直してください', true);
@@ -70,9 +107,30 @@
       return label;
     };
 
+    let preview = null;
     const field = (f) => {
       let input;
-      if (f.type === 'select') {
+      if (f.type === 'font') {
+        input = el('select', { id: f.key }, [
+          el('option', { value: '', textContent: 'そのまま' }),
+          ...GENERIC_FONTS.map(([value, text]) => el('option', { value, textContent: text }))
+        ]);
+        loadFonts().then((fonts) => {
+          const group = el(
+            'optgroup',
+            { label: 'この PC のフォント' },
+            fonts.map(({ id, name }) => {
+              const o = el('option', { value: id, textContent: name });
+              o.style.fontFamily = cssFont(id);
+              return o;
+            })
+          );
+          input.append(group);
+          input.dataset.ready = '1';
+          show(last);
+        });
+        if (full) preview = el('div', { className: 'font-preview', textContent: 'カスパの文字はこう見えます。Aa あア亜 0123' });
+      } else if (f.type === 'select') {
         input = el(
           'select',
           { id: f.key },
@@ -87,6 +145,7 @@
       return el('div', { className: `field field-${f.type}` }, [
         el('label', { htmlFor: f.key, className: 'name', textContent: f.label }),
         input,
+        f.type === 'font' && preview,
         full && el('span', { className: 'note', textContent: f.note })
       ]);
     };

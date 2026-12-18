@@ -1,4 +1,4 @@
-// テーマ: <html> に kaspa-theme-〈名前〉 のクラスを付け、見た目は theme.css で変える
+// テーマとフォント: <html> に kaspa-theme-〈名前〉 / kaspa-font のクラスを付け、見た目は theme.css で変える
 // 画面が出る前(document_start)に動かし、設定を変えたらその場で切り替える
 (() => {
   const S = globalThis.KASPA_SETTINGS; // settings.js
@@ -41,18 +41,34 @@
     }
   };
 
+  // フォント: 設定ページで PC のフォント一覧から選んだ名前
+  const GENERIC = ['sans-serif', 'serif', 'monospace'];
+  const applyFont = (name) => {
+    const on = typeof name === 'string' && name !== '';
+    root.classList.toggle('kaspa-font', on);
+    if (on) {
+      root.style.setProperty('--kaspa-font', GENERIC.includes(name) ? name : `"${name.replace(/["\\]/g, '')}", sans-serif`);
+    } else {
+      root.style.removeProperty('--kaspa-font');
+    }
+  };
+
   const load = async () => {
     try {
-      apply(await chrome.storage.sync.get(S.DEFAULTS));
+      const values = await chrome.storage.sync.get(S.DEFAULTS);
+      apply(values);
+      applyFont(values.font);
     } catch (e) {
-      apply({}); // 拡張を更新した直後など。元の見た目に戻す
+      // 拡張を更新した直後など。元の見た目に戻す
+      apply({});
+      applyFont('');
     }
   };
 
   load();
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'sync' && (changes.theme || changes.themeColor)) load();
+      if (area === 'sync' && (changes.theme || changes.themeColor || changes.font)) load();
     });
   } catch (e) {
     // 拡張の API が使えないときは、読み込み時のテーマのまま

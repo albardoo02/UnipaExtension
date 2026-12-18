@@ -3,7 +3,7 @@
   "name": "カスパ拡張 (UNIVERSAL PASSPORT RX)",
   "version": "0.2.0",
   "description": "広島市立大学のカスパ(UNIVERSAL PASSPORT RX)に、授業資料の一括ダウンロード、戻るボタン対応、締切・時間割・出席の見やすい表示などを追加します。",
-  "permissions": ["downloads", "storage"],
+  "permissions": ["downloads", "storage", "fontSettings"],
   "host_permissions": ["https://ichipol.g.hiroshima-cu.ac.jp/*"],
   "background": {
     "service_worker": "background.js"

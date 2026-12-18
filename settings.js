@@ -94,9 +94,9 @@
       ]
     },
     {
-      title: 'テーマ',
+      title: 'テーマ・フォント',
       items: [],
-      // チェックボックス以外の項目。type: select / color
+      // チェックボックス以外の項目。type: select / color / font(PC のフォント一覧から選ぶ)
       fields: [
         {
           key: 'theme',
@@ -125,6 +125,13 @@
           note: 'テーマが「色替え: 好きな色」のときに、見出しやボタンに使う色です。',
           default: '#7b4bb7',
           when: { theme: 'custom' }
+        },
+        {
+          key: 'font',
+          type: 'font',
+          label: 'フォント',
+          note: 'カスパの文字のフォントを、この PC に入っているものから選べます。レトロパソコンや手書きノートのテーマより優先します。',
+          default: ''
         }
       ]
     },

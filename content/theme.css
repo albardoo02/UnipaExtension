@@ -177,3 +177,10 @@ html.kaspa-theme-gaming body::before {
     filter: saturate(1.6);
   }
 }
+
+/* ---------- フォント ----------
+   --kaspa-font は theme.js が入れる。クラスを重ねて、テーマのフォントより優先する。
+   アイコン用のフォントは置き換えない */
+html.kaspa-font.kaspa-font body *:not(.ui-icon, [class*='fa-'], [class*='pi-'], [class*='material-icons']) {
+  font-family: var(--kaspa-font) !important;
+}
