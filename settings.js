@@ -94,6 +94,41 @@
       ]
     },
     {
+      title: 'テーマ',
+      items: [],
+      // チェックボックス以外の項目。type: select / color
+      fields: [
+        {
+          key: 'theme',
+          type: 'select',
+          label: 'テーマ',
+          note: 'カスパの見た目を変えます。開いているカスパのページにもすぐ反映されます。',
+          popup: true,
+          default: 'none',
+          options: [
+            ['none', 'そのまま'],
+            ['dark', 'ダークモード'],
+            ['sakura', '色替え: 桜'],
+            ['matcha', '色替え: 抹茶'],
+            ['deepsea', '色替え: 深海'],
+            ['sunset', '色替え: 夕焼け'],
+            ['custom', '色替え: 好きな色'],
+            ['retro', 'ネタ: レトロパソコン'],
+            ['notebook', 'ネタ: 手書きノート'],
+            ['gaming', 'ネタ: ゲーミング']
+          ]
+        },
+        {
+          key: 'themeColor',
+          type: 'color',
+          label: '好きな色',
+          note: 'テーマが「色替え: 好きな色」のときに、見出しやボタンに使う色です。',
+          default: '#7b4bb7',
+          when: { theme: 'custom' }
+        }
+      ]
+    },
+    {
       title: 'おふざけ(なくてもいい機能)',
       items: [
         {
@@ -121,9 +156,11 @@
   ];
 
   const ITEMS = GROUPS.flatMap((g) => g.items);
+  const FIELDS = GROUPS.flatMap((g) => g.fields || []);
   // off を付けたもの以外は既定でオン
   const DEFAULTS = {
     ...Object.fromEntries(ITEMS.map((i) => [i.key, !i.off])),
+    ...Object.fromEntries(FIELDS.map((f) => [f.key, f.default])),
     rootFolder: 'カスパ' // ダウンロード先(既定のダウンロードフォルダ配下)
   };
 
@@ -139,5 +176,5 @@
     return out;
   };
 
-  globalThis.KASPA_SETTINGS = { GROUPS, ITEMS, DEFAULTS, resolve };
+  globalThis.KASPA_SETTINGS = { GROUPS, ITEMS, FIELDS, DEFAULTS, resolve };
 })();

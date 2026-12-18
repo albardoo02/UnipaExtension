@@ -1,0 +1,155 @@
+/* テーマ(theme.js が <html> に付けるクラスで切り替える) */
+
+/* ---------- ダークモード ----------
+   画面全体の明暗を反転し、画像など反転すると困るものだけ元に戻す */
+html.kaspa-theme-dark {
+  background: #fff;
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+html.kaspa-theme-dark :is(
+    img,
+    video,
+    picture,
+    canvas,
+    iframe,
+    embed,
+    object,
+    [style*='background-image'],
+    .kaspa-fun-body,
+    .kaspa-fun-confetti
+  ),
+html.kaspa-theme-dark.kaspa-fun-fire .kaspa-lv-today .kaspa-badge::before {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---------- 色替え(桜・抹茶・深海・夕焼け・好きな色) ----------
+   --kaspa-accent / --kaspa-accent-text は theme.js が入れる */
+html.kaspa-theme-accent {
+  --kaspa-accent-soft: color-mix(in srgb, var(--kaspa-accent) 7%, #fff);
+}
+
+html.kaspa-theme-accent body {
+  background-color: var(--kaspa-accent-soft) !important;
+}
+
+html.kaspa-theme-accent :is(
+    .ui-widget-header,
+    .ui-dialog-titlebar,
+    .ui-panel-titlebar,
+    .ui-datatable thead th,
+    .ui-tabs-nav .ui-state-active,
+    .ui-paginator .ui-state-active,
+    .ui-button.ui-state-default:not(.ui-state-disabled),
+    .ui-selectonemenu-item.ui-state-highlight,
+    .ui-menuitem-link.ui-state-hover,
+    .kaspa-btn-primary,
+    .kaspa-timetable th,
+    .kaspa-table th
+  ) {
+  border-color: var(--kaspa-accent) !important;
+  background: var(--kaspa-accent) !important;
+  color: var(--kaspa-accent-text) !important;
+}
+
+html.kaspa-theme-accent :is(.ui-widget-header, .ui-dialog-titlebar, .ui-button.ui-state-default, .kaspa-timetable th) :is(.ui-button-text, .ui-dialog-title, a, span, div) {
+  color: inherit !important;
+}
+
+html.kaspa-theme-accent :is(a:not(.ui-button, .ui-menuitem-link, .ui-state-default), .kaspa-link) {
+  color: var(--kaspa-accent-ink) !important;
+}
+
+html.kaspa-theme-accent :is(#headerForm, .kaspa-board, .kaspa-attendance, .kaspa-fun-banner) {
+  border-top: 4px solid var(--kaspa-accent) !important;
+}
+
+html.kaspa-theme-accent :is(input, select, textarea):focus {
+  outline: 2px solid var(--kaspa-accent) !important;
+}
+
+html.kaspa-theme-accent :is(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--kaspa-accent);
+}
+
+/* ---------- ネタ: レトロパソコン ---------- */
+html.kaspa-theme-retro,
+html.kaspa-theme-retro body {
+  background: #000 !important;
+}
+
+html.kaspa-theme-retro body *:not(.ui-widget-overlay, .ui-icon, .kaspa-fun-confetti, .kaspa-fun-confetti *) {
+  border-color: #1f8f3f !important;
+  background-color: #000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #33ff66 !important;
+  font-family: 'MS Gothic', 'Osaka-Mono', monospace !important;
+  text-shadow: 0 0 4px rgb(51 255 102 / 0.6);
+}
+
+html.kaspa-theme-retro img {
+  filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(3);
+}
+
+/* 走査線 */
+html.kaspa-theme-retro body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.22) 2px 3px);
+  pointer-events: none;
+}
+
+/* ---------- ネタ: 手書きノート ---------- */
+html.kaspa-theme-notebook body {
+  background:
+    linear-gradient(90deg, transparent 38px, #f1a7a7 38px 40px, transparent 40px),
+    repeating-linear-gradient(transparent 0 27px, #c5d9ee 27px 28px),
+    #fdfbf2 !important;
+  color: #26386b;
+}
+
+html.kaspa-theme-notebook body *:not(.ui-icon, [class*='fa-'], [class*='pi-'], [class*='material-icons']) {
+  font-family: 'UD デジタル 教科書体 NK-R', 'UD Digi Kyokasho NK-R', 'Klee', 'Hiragino Maru Gothic ProN', cursive !important;
+}
+
+html.kaspa-theme-notebook :is(.ui-widget-header, .ui-dialog-titlebar, .ui-datatable thead th, .kaspa-timetable th) {
+  background: #fff6a8 !important;
+  color: #26386b !important;
+}
+
+/* ---------- ネタ: ゲーミング ----------
+   色相が少しずつ一周する。重くならないよう 1 秒ごとに切り替える */
+html.kaspa-theme-gaming {
+  animation: kaspa-theme-gaming 36s steps(36) infinite;
+}
+
+@keyframes kaspa-theme-gaming {
+  from {
+    filter: saturate(1.6) hue-rotate(0deg);
+  }
+  to {
+    filter: saturate(1.6) hue-rotate(360deg);
+  }
+}
+
+html.kaspa-theme-gaming body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2147483646;
+  height: 4px;
+  background: linear-gradient(90deg, #ff0040, #ff8a00, #ffe600, #00e676, #00b0ff, #7c4dff, #ff0040);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.kaspa-theme-gaming {
+    animation: none;
+    filter: saturate(1.6);
+  }
+}

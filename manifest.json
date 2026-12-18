@@ -25,6 +25,12 @@
     },
     {
       "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/uprx/*"],
+      "js": ["settings.js", "content/theme.js"],
+      "css": ["content/theme.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/uprx/*"],
       "js": ["settings.js", "content/common.js", "content/declutter.js", "content/tools.js", "content/back-button.js", "content/enter-key.js", "content/bulk-download.js", "content/term.js", "content/home-board.js", "content/list-enhance.js", "content/attendance.js", "content/bulletin.js", "content/fun.js"],
       "css": ["content/style.css"],
       "run_at": "document_idle"
