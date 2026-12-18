@@ -26,33 +26,51 @@ html.kaspa-theme-dark.kaspa-fun-fire .kaspa-lv-today .kaspa-badge::before {
 /* ---------- 色替え(桜・抹茶・深海・夕焼け・好きな色) ----------
    --kaspa-accent / --kaspa-accent-text は theme.js が入れる */
 html.kaspa-theme-accent {
-  --kaspa-accent-soft: color-mix(in srgb, var(--kaspa-accent) 7%, #fff);
+  --kaspa-accent-soft: color-mix(in srgb, var(--kaspa-accent) 4%, #fff);
+  --kaspa-accent-tint: color-mix(in srgb, var(--kaspa-accent) 12%, #fff);
+  --kaspa-accent-line: color-mix(in srgb, var(--kaspa-accent) 30%, #fff);
 }
 
 html.kaspa-theme-accent body {
   background-color: var(--kaspa-accent-soft) !important;
 }
 
+/* 見出しや表の見出しなど広い所は、薄い色に濃い文字(塗りつぶすと強すぎる) */
 html.kaspa-theme-accent :is(
     .ui-widget-header,
     .ui-dialog-titlebar,
     .ui-panel-titlebar,
     .ui-datatable thead th,
-    .ui-tabs-nav .ui-state-active,
-    .ui-paginator .ui-state-active,
-    .ui-button.ui-state-default:not(.ui-state-disabled),
-    .ui-selectonemenu-item.ui-state-highlight,
-    .ui-menuitem-link.ui-state-hover,
-    .kaspa-btn-primary,
     .kaspa-timetable th,
     .kaspa-table th
+  ) {
+  border-color: var(--kaspa-accent-line) !important;
+  background: var(--kaspa-accent-tint) !important;
+  color: var(--kaspa-accent-ink) !important;
+}
+
+html.kaspa-theme-accent :is(.ui-widget-header, .ui-dialog-titlebar, .kaspa-timetable th) :is(.ui-dialog-title, span, div) {
+  color: inherit !important;
+}
+
+html.kaspa-theme-accent .kaspa-timetable th.kaspa-today {
+  background: color-mix(in srgb, var(--kaspa-accent) 28%, #fff) !important;
+}
+
+/* 選ばれているタブやボタンなど、小さい所だけ差し色で塗る */
+html.kaspa-theme-accent :is(
+    .ui-tabs-nav .ui-state-active,
+    .ui-paginator .ui-state-active,
+    .ui-selectonemenu-item.ui-state-highlight,
+    .ui-menuitem-link.ui-state-hover,
+    .kaspa-btn-primary
   ) {
   border-color: var(--kaspa-accent) !important;
   background: var(--kaspa-accent) !important;
   color: var(--kaspa-accent-text) !important;
 }
 
-html.kaspa-theme-accent :is(.ui-widget-header, .ui-dialog-titlebar, .ui-button.ui-state-default, .kaspa-timetable th) :is(.ui-button-text, .ui-dialog-title, a, span, div) {
+html.kaspa-theme-accent :is(.ui-tabs-nav .ui-state-active, .ui-menuitem-link.ui-state-hover) :is(a, span) {
   color: inherit !important;
 }
 
@@ -60,8 +78,8 @@ html.kaspa-theme-accent :is(a:not(.ui-button, .ui-menuitem-link, .ui-state-defau
   color: var(--kaspa-accent-ink) !important;
 }
 
-html.kaspa-theme-accent :is(#headerForm, .kaspa-board, .kaspa-attendance, .kaspa-fun-banner) {
-  border-top: 4px solid var(--kaspa-accent) !important;
+html.kaspa-theme-accent #headerForm {
+  border-top: 3px solid var(--kaspa-accent) !important;
 }
 
 html.kaspa-theme-accent :is(input, select, textarea):focus {
