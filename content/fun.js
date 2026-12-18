@@ -14,7 +14,6 @@
     return list[(n * 2654435761 >>> 0) % list.length];
   };
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isHome = () => !!document.getElementById('mainWrapBottomPortal');
   const once = (key) => {
     try {
       if (sessionStorage.getItem(key)) return false;
@@ -93,7 +92,7 @@
     }
   };
 
-  // ---------- ホームのあいさつと格言 ----------
+  // ---------- ヘッダーのあいさつと格言 ----------
   const greeting = (now = new Date()) => {
     const h = now.getHours();
     const m = now.getMinutes();
@@ -123,19 +122,20 @@
     '休める回数を数え始めたら、黄色信号。',
     '再提出は、二度目のチャンスであり、二度目の試練である。'
   ];
-  const homeBanner = (settings) => {
-    const wrap = document.getElementById('mainWrapBottomPortal');
-    if (!wrap) return;
+  // ヘッダーの「前回ログイン：日時」の行を、あいさつと格言に置き換える(名前の行はそのまま)
+  const headerMessage = (settings) => {
+    const info = document.querySelector('#headerForm .loginInfo');
+    if (!info) return;
     const lines = [
       settings.funGreeting ? greetingText : null,
-      settings.funQuote ? `📜 今日の格言: ${pickDaily(QUOTES)}` : null
+      settings.funQuote ? `📜 ${pickDaily(QUOTES)}` : null
     ].filter(Boolean);
-    const old = wrap.querySelector(':scope > .kaspa-fun-banner');
-    if (old && old.dataset.text === lines.join('\n')) return;
-    const banner = T.el('div', { class: 'kaspa-fun-banner' }, lines.map((text) => T.el('div', { text })));
-    banner.dataset.text = lines.join('\n');
-    if (old) old.replaceWith(banner);
-    else wrap.prepend(banner);
+    const key = lines.join('\n');
+    if (info.dataset.kaspaFun === key && info.querySelector('.kaspa-fun-msg')) return;
+    info.dataset.kaspaFun = key;
+    for (const old of info.querySelectorAll('.kaspa-fun-msg')) old.remove();
+    info.classList.add('kaspa-fun-login');
+    info.append(...lines.map((text) => T.el('span', { class: 'kaspa-fun-msg', text, title: text })));
   };
   let greetingText = '';
 
@@ -211,7 +211,7 @@
     T.watch(() => {
       if (settings.funConfetti) watchSubmit();
       if (settings.funScream) scream();
-      if ((settings.funGreeting || settings.funQuote) && isHome()) homeBanner(settings);
+      if (settings.funGreeting || settings.funQuote) headerMessage(settings);
     });
   })();
 })();

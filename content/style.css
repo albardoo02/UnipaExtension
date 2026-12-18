@@ -568,15 +568,29 @@ tr.kaspa-row-missing > td {
   }
 }
 
-.kaspa-fun-banner {
-  margin: 8px 0;
-  padding: 8px 12px;
-  border-left: 4px solid #f2b33d;
-  border-radius: 4px;
-  background: #fffaeb;
-  color: #1f2d3d;
-  font-size: 13px;
-  line-height: 1.7;
+/* ヘッダーの「前回ログイン：日時」を隠し、代わりに出す */
+.kaspa-fun-login > label,
+.kaspa-fun-login > span:not(.kaspa-fun-msg) {
+  display: none !important;
+}
+
+/* ヘッダーの高さ(60px)に 3 行収まるよう、行を詰める */
+#headerForm .kaspa-fun-login {
+  padding-top: 3px;
+  padding-bottom: 0;
+  line-height: 18px;
+}
+
+.kaspa-fun-msg {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.8), 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+/* ログイン者名を隠す設定でも、メッセージは出す */
+.kaspa-hide-login-info #headerForm .loginInfo .kaspa-fun-msg {
+  visibility: visible !important;
 }
 
 .kaspa-fun-mascot {

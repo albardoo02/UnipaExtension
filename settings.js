@@ -154,8 +154,8 @@
         },
         { key: 'funConfetti', parent: 'funMode', label: '提出で紙吹雪', note: '提出・回答が完了したというメッセージが出ると、紙吹雪が舞います。' },
         { key: 'funScream', parent: 'funMode', label: '単位の悲鳴', note: '出席の集計で「あと休める回数」が残りわずかな授業の単位が叫びます。' },
-        { key: 'funGreeting', parent: 'funMode', label: '時間帯のあいさつ', note: 'ホームに、時間と曜日に合わせた一言を出します。' },
-        { key: 'funQuote', parent: 'funMode', label: '今日の格言', note: 'ホームに、大学生向けのありがたくない格言を一日一つ出します。' },
+        { key: 'funGreeting', parent: 'funMode', label: '時間帯のあいさつ', note: '画面上部の「前回ログイン」の所に、時間と曜日に合わせた一言を出します。' },
+        { key: 'funQuote', parent: 'funMode', label: '今日の格言', note: '画面上部の「前回ログイン」の所に、大学生向けのありがたくない格言を一日一つ出します。' },
         { key: 'funMascot', parent: 'funMode', label: '歩くマスコット', note: '画面の下をひよこが歩きます。押すと何か言います。' },
         { key: 'funKonami', parent: 'funMode', label: '隠しコマンド', note: '↑↑↓↓←→←→BA と押すと、何かが起きます。' }
       ]
