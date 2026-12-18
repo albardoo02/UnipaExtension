@@ -92,6 +92,31 @@
           popup: true
         }
       ]
+    },
+    {
+      title: 'おふざけ(なくてもいい機能)',
+      items: [
+        {
+          key: 'funMode',
+          off: true,
+          label: 'おふざけ機能を使う',
+          note: '役に立たない機能をまとめてオンにします。下の項目で一つずつ切り替えられます。',
+          popup: true
+        },
+        { key: 'funLateNight', parent: 'funMode', label: '深夜に「もう寝ろ」', note: '0〜5時にカスパを開くと、寝るよう言われます。' },
+        {
+          key: 'funFire',
+          parent: 'funMode',
+          label: '締切が燃える',
+          note: '今日までの締切に炎が付き、期限切れには手を合わせます。ボードと課題・テスト一覧の締切表示が対象です。'
+        },
+        { key: 'funConfetti', parent: 'funMode', label: '提出で紙吹雪', note: '提出・回答が完了したというメッセージが出ると、紙吹雪が舞います。' },
+        { key: 'funScream', parent: 'funMode', label: '単位の悲鳴', note: '出席の集計で「あと休める回数」が残りわずかな授業の単位が叫びます。' },
+        { key: 'funGreeting', parent: 'funMode', label: '時間帯のあいさつ', note: 'ホームに、時間と曜日に合わせた一言を出します。' },
+        { key: 'funQuote', parent: 'funMode', label: '今日の格言', note: 'ホームに、大学生向けのありがたくない格言を一日一つ出します。' },
+        { key: 'funMascot', parent: 'funMode', label: '歩くマスコット', note: '画面の下をひよこが歩きます。押すと何か言います。' },
+        { key: 'funKonami', parent: 'funMode', label: '隠しコマンド', note: '↑↑↓↓←→←→BA と押すと、何かが起きます。' }
+      ]
     }
   ];
 

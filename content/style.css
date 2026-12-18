@@ -505,3 +505,171 @@ tr.kaspa-row-missing > td {
   width: min(320px, 100%);
   padding: 4px 8px;
 }
+
+/* ---------- おふざけ ---------- */
+.kaspa-fun-fire .kaspa-lv-today .kaspa-badge::before {
+  content: '🔥';
+  display: inline-block;
+  margin-right: 2px;
+  animation: kaspa-fun-flicker 0.6s ease-in-out infinite alternate;
+}
+
+.kaspa-fun-fire .kaspa-lv-over .kaspa-badge::after {
+  content: ' 🙏南無';
+}
+
+@keyframes kaspa-fun-flicker {
+  from {
+    transform: scale(1) rotate(-6deg);
+  }
+  to {
+    transform: scale(1.25) rotate(6deg);
+  }
+}
+
+.kaspa-fun-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483002;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kaspa-fun-confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: kaspa-fun-fall linear forwards;
+}
+
+@keyframes kaspa-fun-fall {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+  }
+}
+
+.kaspa-fun-scream {
+  margin-top: 2px;
+  color: #c62828;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  animation: kaspa-fun-shake 0.4s ease-in-out 3;
+}
+
+@keyframes kaspa-fun-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.kaspa-fun-banner {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 4px solid #f2b33d;
+  border-radius: 4px;
+  background: #fffaeb;
+  color: #1f2d3d;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.kaspa-fun-mascot {
+  position: fixed;
+  bottom: 4px;
+  left: 0;
+  z-index: 2147482000;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  animation: kaspa-fun-walk 40s linear infinite;
+}
+
+.kaspa-fun-body {
+  display: inline-block;
+  animation: kaspa-fun-hop 0.5s ease-in-out infinite alternate, kaspa-fun-turn 40s step-end infinite;
+}
+
+.kaspa-fun-mascot:hover,
+.kaspa-fun-mascot:focus-visible,
+.kaspa-fun-mascot:hover .kaspa-fun-body,
+.kaspa-fun-mascot:focus-visible .kaspa-fun-body {
+  animation-play-state: paused;
+}
+
+/* 🐤 は左向きなので、右へ歩くときは反転する */
+@keyframes kaspa-fun-walk {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(100vw - 40px));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes kaspa-fun-turn {
+  0% {
+    scale: -1 1;
+  }
+  50% {
+    scale: 1 1;
+  }
+}
+
+@keyframes kaspa-fun-hop {
+  to {
+    translate: 0 -4px;
+  }
+}
+
+.kaspa-fun-bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border: 1px solid #c9d3dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2d3d;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.kaspa-fun-bubble.kaspa-fun-show {
+  opacity: 1;
+}
+
+.kaspa-fun-spin {
+  animation: kaspa-fun-spin 1s ease-in-out;
+}
+
+@keyframes kaspa-fun-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kaspa-fun-fire .kaspa-lv-today .kaspa-badge::before,
+  .kaspa-fun-scream,
+  .kaspa-fun-mascot,
+  .kaspa-fun-body {
+    animation: none;
+  }
+}
