@@ -59,10 +59,12 @@
       const values = await chrome.storage.sync.get(S.DEFAULTS);
       apply(values);
       applyFont(values.font);
+      applyHeight(values.headerHeight);
     } catch (e) {
       // 拡張を更新した直後など。元の見た目に戻す
       apply({});
       applyFont('');
+      applyHeight(60);
     }
   };
 
@@ -81,11 +83,25 @@
     }
   };
 
+  // ヘッダーの高さ(元は 60px)。中の部品は縦の真ん中に寄せ、下の固定表示もずらす(theme.css)
+  const applyHeight = (h) => {
+    const height = Math.min(Math.max(Number(h) || 60, 60), 200);
+    const tall = height > 60;
+    root.classList.toggle('kaspa-header-tall', tall);
+    if (tall) {
+      root.style.setProperty('--kaspa-header-h', `${height}px`);
+      root.style.setProperty('--kaspa-header-extra', `${height - 60}px`);
+      root.style.setProperty('--kaspa-header-shift', `${(height - 60) / 2}px`);
+    } else {
+      for (const k of ['--kaspa-header-h', '--kaspa-header-extra', '--kaspa-header-shift']) root.style.removeProperty(k);
+    }
+  };
+
   load();
   loadHeader();
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'sync' && (changes.theme || changes.themeColor || changes.font)) load();
+      if (area === 'sync' && (changes.theme || changes.themeColor || changes.font || changes.headerHeight)) load();
       if (area === 'local' && changes.headerImage) applyHeader(changes.headerImage.newValue);
     });
   } catch (e) {

@@ -64,6 +64,7 @@
             input.append(el('option', { value: values[key], textContent: `${values[key]}(見つかりません)` }));
           }
           input.value = values[key];
+          if (input.kaspaLabel) input.kaspaLabel();
         }
         if (key === 'font' && preview) preview.style.fontFamily = cssFont(values[key]);
         // when の条件に合わないときは操作できなくする
@@ -82,7 +83,7 @@
     const save = async (change) => {
       try {
         await chrome.storage.sync.set(change);
-        const live = Object.keys(change).every((k) => ['theme', 'themeColor', 'font'].includes(k));
+        const live = Object.keys(change).every((k) => ['theme', 'themeColor', 'font', 'headerHeight'].includes(k));
         say(live ? '保存しました。開いているカスパのページにもすぐ反映されます' : '保存しました。カスパのページを再読み込みすると反映されます');
       } catch (e) {
         say('保存できませんでした。少し待ってからやり直してください', true);
@@ -136,15 +137,22 @@
           { id: f.key },
           f.options.map(([value, text]) => el('option', { value, textContent: text }))
         );
+      } else if (f.type === 'range') {
+        input = el('input', { type: 'range', id: f.key, min: f.min, max: f.max, step: f.step });
+        const out = el('output', { htmlFor: f.key, className: 'range-value' });
+        const label = () => (out.textContent = `${input.value}${f.unit || ''}`);
+        input.addEventListener('input', label);
+        input.kaspaLabel = label;
+        input.kaspaWrap = el('div', { className: 'range-row' }, [input, out]);
       } else {
         input = el('input', { type: f.type, id: f.key });
       }
-      // 色はドラッグ中に何度も保存しないよう、決まったとき(change)だけ保存する
-      input.addEventListener('change', () => save({ [f.key]: input.value }));
+      // 色やつまみはドラッグ中に何度も保存しないよう、決まったとき(change)だけ保存する
+      input.addEventListener('change', () => save({ [f.key]: f.type === 'range' ? Number(input.value) : input.value }));
       inputs.set(f.key, input);
       return el('div', { className: `field field-${f.type}` }, [
         el('label', { htmlFor: f.key, className: 'name', textContent: f.label }),
-        input,
+        input.kaspaWrap || input,
         f.type === 'font' && preview,
         full && el('span', { className: 'note', textContent: f.note })
       ]);

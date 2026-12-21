@@ -2,11 +2,11 @@
 // 画像は PC の中で切り抜いて chrome.storage.local に保存する(どこにも送らない)
 (() => {
   const KEY = 'headerImage';
-  // カスパのヘッダーは高さ 60px。よくある画面幅 1920px に合わせた横長(32:1)で切り抜き、
+  // よくある画面幅 1920px と、設定のヘッダーの高さ(元は 60px)から縦横比を決めて切り抜き、
   // 高解像度の画面でもぼやけないよう 2 倍の大きさで保存する
-  const RATIO = 32;
-  const OUT_W = 3840;
-  const OUT_H = OUT_W / RATIO;
+  const SCREEN_W = 1920;
+  const OUT_W = SCREEN_W * 2;
+  let RATIO = SCREEN_W / 60;
 
   const el = (tag, props = {}, children = []) => {
     const e = Object.assign(document.createElement(tag), props);
@@ -23,7 +23,7 @@
     const box = el('div', { className: 'crop-box', tabIndex: 0, title: 'ドラッグで動かせます(矢印キーでも動きます)' });
     const stage = el('div', { className: 'crop-stage' }, [stageImg, box]);
     const size = el('input', { type: 'range', min: '20', max: '100', value: '100', id: 'cropSize' });
-    const result = el('canvas', { className: 'crop-result', width: OUT_W, height: OUT_H });
+    const result = el('canvas', { className: 'crop-result', width: OUT_W, height: OUT_W / RATIO });
     const save = el('button', { type: 'button', className: 'primary', textContent: 'この範囲で保存' });
     const cancel = el('button', { type: 'button', textContent: 'やめる' });
     const editor = el('div', { className: 'crop-editor', hidden: true }, [
@@ -86,7 +86,7 @@
       });
       const ctx = result.getContext('2d');
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(stageImg, crop.x, crop.y, crop.w, crop.w / RATIO, 0, 0, OUT_W, OUT_H);
+      ctx.drawImage(stageImg, crop.x, crop.y, crop.w, crop.w / RATIO, 0, 0, OUT_W, OUT_W / RATIO);
     };
     new ResizeObserver(draw).observe(stageImg);
 
@@ -168,6 +168,27 @@
       } catch (e) {
         say('保存できませんでした。もう少し小さい画像で試してください', true);
       }
+    });
+
+    // ヘッダーの高さに合わせて、枠と今のヘッダーの見本の縦横比を変える
+    const setHeight = (h) => {
+      const height = Number(h) || 60;
+      // 中心を保ったまま、新しい縦横比で選び直す(中心は前の縦横比で求める)
+      const center = crop && { cx: crop.x + crop.w / 2, cy: crop.y + crop.w / RATIO / 2 };
+      RATIO = SCREEN_W / height;
+      result.height = Math.round(OUT_W / RATIO);
+      preview.style.height = `${Math.round(height / 2)}px`;
+      if (crop) {
+        const { cx, cy } = center;
+        crop.w = (maxW() * Number(size.value)) / 100;
+        crop.x = cx - crop.w / 2;
+        crop.y = cy - crop.w / RATIO / 2;
+        draw();
+      }
+    };
+    setHeight((await chrome.storage.sync.get({ headerHeight: 60 })).headerHeight);
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'sync' && changes.headerHeight) setHeight(changes.headerHeight.newValue);
     });
 
     await showCurrent();

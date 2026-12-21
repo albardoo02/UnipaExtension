@@ -127,6 +127,17 @@
           when: { theme: 'custom' }
         },
         {
+          key: 'headerHeight',
+          type: 'range',
+          label: 'ヘッダーの高さ',
+          note: '画面上部のヘッダーを高くして、画像を大きく見せます。元のカスパは 60px です。',
+          default: 60,
+          min: 60,
+          max: 200,
+          step: 10,
+          unit: 'px'
+        },
+        {
           key: 'font',
           type: 'font',
           label: 'フォント',
