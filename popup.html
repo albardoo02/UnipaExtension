@@ -10,6 +10,8 @@
     .field { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
     .field select { flex: 1; font: inherit; padding: 2px 4px; }
     button { width: 100%; margin-top: 6px; padding: 6px; font: inherit; cursor: pointer; }
+    .kaspa-paused h1::after { content: '(一時停止中)'; color: #b3261e; }
+    #pause.paused { font-weight: bold; }
     #status { color: #2f7d32; font-size: 12px; min-height: 3em; }
     #status.error { color: #b3261e; }
   </style>
@@ -17,6 +19,7 @@
 <body>
   <h1>カスパ拡張</h1>
   <div id="settings"></div>
+  <button type="button" id="pause"></button>
   <button type="button" id="open">すべての設定を開く</button>
   <div id="status" role="status"></div>
   <script src="settings.js"></script>

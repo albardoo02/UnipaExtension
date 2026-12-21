@@ -45,6 +45,14 @@
     .crop-actions:empty { display: none; }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button:disabled { opacity: .5; cursor: default; }
+    .pause { display: flex; gap: 12px; align-items: center; padding: 12px 16px; }
+    .pause .text { flex: 1; }
+    .pause button { flex: none; }
+    .kaspa-paused .pause { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--card)); }
+    .kaspa-paused .pause .name { color: var(--bad); }
+    button.paused { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .embed main { padding: 12px 14px 60px; }
+    .embed h1 { display: none; }
     button { padding: 6px 12px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
     #status:empty { display: none; }
     #status { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ok); box-shadow: 0 2px 10px rgb(0 0 0 / .18); }
@@ -55,6 +63,10 @@
   <main>
     <h1>カスパ拡張の設定</h1>
     <div class="note">変更はすぐに保存されます。開いているカスパのページには、再読み込みすると反映されます。</div>
+    <section class="pause">
+      <div class="text"><span class="name" id="pauseTitle"></span><span class="note" id="pauseNote"></span></div>
+      <button type="button" id="pause"></button>
+    </section>
     <div id="settings"></div>
     <button type="button" id="reset">初期設定に戻す</button>
   </main>

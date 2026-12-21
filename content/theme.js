@@ -56,7 +56,8 @@
 
   const load = async () => {
     try {
-      const values = await chrome.storage.sync.get(S.DEFAULTS);
+      // 一時停止中は元のカスパの見た目にする
+      const values = (await S.isPaused()) ? S.PAUSED : await chrome.storage.sync.get(S.DEFAULTS);
       apply(values);
       applyFont(values.font);
       applyHeight(values.headerHeight);
@@ -77,7 +78,7 @@
   };
   const loadHeader = async () => {
     try {
-      applyHeader((await chrome.storage.local.get('headerImage')).headerImage);
+      applyHeader((await S.isPaused()) ? null : (await chrome.storage.local.get('headerImage')).headerImage);
     } catch (e) {
       applyHeader(null);
     }
@@ -102,7 +103,12 @@
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'sync' && (changes.theme || changes.themeColor || changes.font || changes.headerHeight)) load();
-      if (area === 'local' && changes.headerImage) applyHeader(changes.headerImage.newValue);
+      if (area === 'local' && changes[S.PAUSE_KEY]) {
+        load();
+        loadHeader();
+      } else if (area === 'local' && changes.headerImage) {
+        loadHeader();
+      }
     });
   } catch (e) {
     // 拡張の API が使えないときは、読み込み時のテーマのまま

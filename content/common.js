@@ -2,7 +2,7 @@
 (() => {
   const K = (globalThis.KASPA = globalThis.KASPA || {});
 
-  const { DEFAULTS, resolve } = globalThis.KASPA_SETTINGS; // settings.js
+  const { DEFAULTS, PAUSED, isPaused, resolve } = globalThis.KASPA_SETTINGS; // settings.js
 
   K.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -13,6 +13,8 @@
   K.getSettings = async () => {
     if (globalThis.__kaspaShim) return resolve(globalThis.__kaspaShim.settings);
     try {
+      // 一時停止中は、保存した設定を変えずに、すべての機能をオフとして扱う
+      if (await isPaused()) return resolve({ ...PAUSED, rootFolder: (await chrome.storage.sync.get(DEFAULTS)).rootFolder });
       return resolve(await chrome.storage.sync.get(DEFAULTS));
     } catch (e) {
       return resolve({});

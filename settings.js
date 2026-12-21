@@ -194,5 +194,21 @@
     return out;
   };
 
-  globalThis.KASPA_SETTINGS = { GROUPS, ITEMS, FIELDS, DEFAULTS, resolve };
+  // 一時停止: 設定は残したまま、拡張のすべての機能と見た目を止める(この PC だけ。chrome.storage.local)
+  const PAUSE_KEY = 'kaspaPaused';
+  const PAUSED = {
+    ...DEFAULTS,
+    ...Object.fromEntries(ITEMS.map((i) => [i.key, false])),
+    ...Object.fromEntries(FIELDS.map((f) => [f.key, f.default]))
+  };
+  const isPaused = async () => {
+    try {
+      return !!(await chrome.storage.local.get(PAUSE_KEY))[PAUSE_KEY];
+    } catch (e) {
+      return false;
+    }
+  };
+  const setPaused = (on) => chrome.storage.local.set({ [PAUSE_KEY]: !!on });
+
+  globalThis.KASPA_SETTINGS = { GROUPS, ITEMS, FIELDS, DEFAULTS, resolve, PAUSE_KEY, PAUSED, isPaused, setPaused };
 })();

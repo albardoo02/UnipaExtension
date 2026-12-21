@@ -12,6 +12,12 @@
     "default_title": "カスパ拡張",
     "default_popup": "popup.html"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["options.html"],
+      "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/*"]
+    }
+  ],
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
@@ -31,7 +37,7 @@
     },
     {
       "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/uprx/*"],
-      "js": ["settings.js", "content/common.js", "content/declutter.js", "content/tools.js", "content/back-button.js", "content/enter-key.js", "content/bulk-download.js", "content/term.js", "content/home-board.js", "content/list-enhance.js", "content/attendance.js", "content/bulletin.js", "content/fun.js"],
+      "js": ["settings.js", "content/common.js", "content/header-menu.js", "content/declutter.js", "content/tools.js", "content/back-button.js", "content/enter-key.js", "content/bulk-download.js", "content/term.js", "content/home-board.js", "content/list-enhance.js", "content/attendance.js", "content/bulletin.js", "content/fun.js"],
       "css": ["content/style.css"],
       "run_at": "document_idle"
     }

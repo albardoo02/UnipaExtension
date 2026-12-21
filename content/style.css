@@ -687,3 +687,66 @@ tr.kaspa-row-missing > td {
     animation: none;
   }
 }
+
+/* ---------- ヘッダーの「拡張」ボタンと設定パネル ---------- */
+#headerForm header nav li .kaspa-ext-paused span:nth-child(2) {
+  color: #b3261e;
+  font-weight: bold;
+}
+
+.kaspa-ext-panel {
+  position: fixed;
+  top: calc(var(--kaspa-header-h, 60px) + 4px);
+  right: 8px;
+  z-index: 2147482500;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 16px));
+  height: min(80vh, 780px);
+  overflow: hidden;
+  border: 1px solid #c9d3dd;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
+}
+
+.kaspa-ext-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid #d5dfe9;
+  color: #1f2d3d;
+  font-size: 13px;
+}
+
+.kaspa-ext-head b {
+  flex: 1;
+}
+
+.kaspa-ext-head a {
+  color: #1b5ea6;
+}
+
+.kaspa-ext-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #1f2d3d;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kaspa-ext-close:hover {
+  background: #e3e9ef;
+}
+
+.kaspa-ext-panel iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}

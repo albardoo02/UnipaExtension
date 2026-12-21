@@ -37,6 +37,27 @@
   const depthOf = (item) => (item.parent ? 1 + depthOf(ITEMS.find((i) => i.key === item.parent)) : 0);
 
   // root に項目を並べる。full: 説明と下位の項目も出す
+  // 一時停止のボタン(ポップアップと設定ページで共通)。押すたびに止める/再開するを切り替える
+  globalThis.mountPause = async ({ button, title, note }) => {
+    const { isPaused, setPaused, PAUSE_KEY } = globalThis.KASPA_SETTINGS;
+    const show = (paused) => {
+      button.textContent = paused ? '再開する' : '一時停止して元のカスパに戻す';
+      button.classList.toggle('paused', paused);
+      if (title) title.textContent = paused ? 'カスパ拡張は一時停止中です' : 'カスパ拡張は動いています';
+      if (note) {
+        note.textContent = paused
+          ? '設定はそのまま残っています。再開すると元どおりに動きます。'
+          : '設定はそのまま、すべての機能と見た目を止めて元のカスパに戻します。テーマやフォントはすぐ、ほかの機能は次に画面を開いたときから止まります。';
+      }
+      document.documentElement.classList.toggle('kaspa-paused', paused);
+    };
+    button.addEventListener('click', async () => setPaused(!(await isPaused())));
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[PAUSE_KEY]) show(!!changes[PAUSE_KEY].newValue);
+    });
+    show(await isPaused());
+  };
+
   globalThis.mountSettings = async ({ root, status, full }) => {
     const boxes = new Map();
     const inputs = new Map(); // チェックボックス以外の項目
