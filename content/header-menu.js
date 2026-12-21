@@ -1,4 +1,4 @@
-// いちぽるのヘッダー右上(setting の左)に「拡張」ボタンを足し、押すと拡張の設定をその場のパネルで開く
+// カスパのヘッダー右上(setting の左)に「拡張」ボタンを足し、押すと拡張の設定をその場のパネルで開く
 // 一時停止中も出す(ここから再開できるように)
 (() => {
   const K = globalThis.KASPA;
@@ -34,13 +34,13 @@
     if (panel) return closePanel();
     const close = el('button', { type: 'button', className: 'kaspa-ext-close', textContent: '×', title: '閉じる(Esc)' });
     close.addEventListener('click', closePanel);
-    panel = el('div', { className: 'kaspa-ext-panel', role: 'dialog', ariaLabel: 'いちぽる拡張の設定' }, [
+    panel = el('div', { className: 'kaspa-ext-panel', role: 'dialog', ariaLabel: `${KASPA_SITE()}拡張の設定` }, [
       el('div', { className: 'kaspa-ext-head' }, [
-        el('b', { textContent: 'いちぽる拡張の設定' }),
+        el('b', { textContent: `${KASPA_SITE()}拡張の設定` }),
         el('a', { href: optionsUrl(false), target: '_blank', rel: 'noopener', textContent: '新しいタブで開く' }),
         close
       ]),
-      el('iframe', { src: optionsUrl(true), title: 'いちぽる拡張の設定' })
+      el('iframe', { src: optionsUrl(true), title: `${KASPA_SITE()}拡張の設定` })
     ]);
     document.body.append(panel);
     close.focus();
@@ -67,7 +67,7 @@
   });
 
   // ---------- ヘッダーのボタン ----------
-  // いちぽるのボタンと同じ作り(2 枚の面が回る)にして、いちぽるの CSS で見た目を揃える
+  // カスパのボタンと同じ作り(2 枚の面が回る)にして、カスパの CSS で見た目を揃える
   const face = (color, text) => el('span', {}, [el('img', { src: icon(color), alt: '' }), el('br'), text]);
   const button = () => {
     const label = paused ? '停止中' : '拡張';
@@ -75,7 +75,7 @@
       href: '#',
       className: `headerBtn kaspa-ext-btn${paused ? ' kaspa-ext-paused' : ''}`,
       role: 'button',
-      title: paused ? 'いちぽる拡張は一時停止中です。押すと設定を開きます' : 'いちぽる拡張の設定を開く'
+      title: paused ? `${KASPA_SITE()}拡張は一時停止中です。押すと設定を開きます` : `${KASPA_SITE()}拡張の設定を開く`
     }, [face('#fff', label), face(paused ? '#b3261e' : '#2b6cb0', label)]);
     a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -104,11 +104,18 @@
   };
 
   const refresh = async () => {
+    await S.siteReady;
     paused = await S.isPaused();
     place();
   };
+  // 呼び名が変わったらボタンを作り直す(説明の文言に入っている)
+  S.onSiteName(() => {
+    const old = document.querySelector('#headerForm .kaspa-ext-li');
+    if (old) old.remove();
+    place();
+  });
   refresh();
-  // いちぽるがヘッダーを描き直したときに付け直す
+  // カスパがヘッダーを描き直したときに付け直す
   new MutationObserver(() => {
     if (!document.querySelector('#headerForm .kaspa-ext-li')) place();
   }).observe(document.body, { childList: true, subtree: true });

@@ -135,7 +135,7 @@ html.kaspa-theme-notebook body {
   color: #26386b;
 }
 
-/* 罫線は余白だけに見せ、中身の後ろには紙の色を敷く(いちぽるの欄は背景が透明なものが多い) */
+/* 罫線は余白だけに見せ、中身の後ろには紙の色を敷く(カスパの欄は背景が透明なものが多い) */
 html.kaspa-theme-notebook body form:not(#headerForm),
 html.kaspa-theme-notebook #mainWrapBottomPortal {
   background-color: #fffdf6 !important;

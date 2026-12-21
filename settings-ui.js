@@ -41,13 +41,13 @@
   globalThis.mountPause = async ({ button, title, note }) => {
     const { isPaused, setPaused, PAUSE_KEY } = globalThis.KASPA_SETTINGS;
     const show = (paused) => {
-      button.textContent = paused ? '再開する' : '一時停止して元のいちぽるに戻す';
+      button.textContent = paused ? '再開する' : `一時停止して元の${KASPA_SITE()}に戻す`;
       button.classList.toggle('paused', paused);
-      if (title) title.textContent = paused ? 'いちぽる拡張は一時停止中です' : 'いちぽる拡張は動いています';
+      if (title) title.textContent = paused ? `${KASPA_SITE()}拡張は一時停止中です` : `${KASPA_SITE()}拡張は動いています`;
       if (note) {
         note.textContent = paused
           ? '設定はそのまま残っています。再開すると元どおりに動きます。'
-          : '設定はそのまま、すべての機能と見た目を止めて元のいちぽるに戻します。テーマやフォントはすぐ、ほかの機能は次に画面を開いたときから止まります。';
+          : `設定はそのまま、すべての機能と見た目を止めて元の${KASPA_SITE()}に戻します。テーマやフォントはすぐ、ほかの機能は次に画面を開いたときから止まります。`;
       }
       document.documentElement.classList.toggle('kaspa-paused', paused);
     };
@@ -105,7 +105,7 @@
       try {
         await chrome.storage.sync.set(change);
         const live = Object.keys(change).every((k) => ['theme', 'themeColor', 'font', 'headerHeight'].includes(k));
-        say(live ? '保存しました。開いているいちぽるのページにもすぐ反映されます' : '保存しました。いちぽるのページを再読み込みすると反映されます');
+        say(live ? `保存しました。開いている${KASPA_SITE()}のページにもすぐ反映されます` : `保存しました。${KASPA_SITE()}のページを再読み込みすると反映されます`);
       } catch (e) {
         say('保存できませんでした。少し待ってからやり直してください', true);
       }
@@ -118,7 +118,7 @@
       boxes.set(item.key, box);
       let note = null;
       if (full) {
-        note = el('span', { className: 'note', id: `${item.key}-note`, textContent: item.note });
+        note = el('span', { className: 'note', id: `${item.key}-note`, textContent: globalThis.KASPA_SETTINGS.fill(item.note) });
         box.setAttribute('aria-describedby', note.id);
       }
       const label = el('label', { className: 'item', htmlFor: item.key }, [
@@ -151,7 +151,7 @@
           input.dataset.ready = '1';
           show(last);
         });
-        if (full) preview = el('div', { className: 'font-preview', textContent: 'いちぽるの文字はこう見えます。Aa あア亜 0123' });
+        if (full) preview = el('div', { className: 'font-preview', textContent: `${KASPA_SITE()}の文字はこう見えます。Aa あア亜 0123` });
       } else if (f.type === 'select') {
         input = el(
           'select',
@@ -175,7 +175,7 @@
         el('label', { htmlFor: f.key, className: 'name', textContent: f.label }),
         input.kaspaWrap || input,
         f.type === 'font' && preview,
-        full && el('span', { className: 'note', textContent: f.note })
+        full && el('span', { className: 'note', textContent: globalThis.KASPA_SETTINGS.fill(f.note) })
       ]);
     };
 
@@ -189,17 +189,17 @@
         ...fields.map(field)
       ]);
       if (full && group.items.some((i) => i.key === 'bulkDownload')) {
-        folder = el('input', { type: 'text', id: 'rootFolder', spellcheck: false });
+        folder = el('input', { type: 'text', id: 'rootFolder', spellcheck: false, placeholder: KASPA_SITE() });
         folder.addEventListener('change', () => {
-          const value = folder.value.trim() || DEFAULTS.rootFolder;
+          const value = folder.value.trim();
           folder.value = value;
-          save({ rootFolder: value });
+          save({ rootFolder: value }); // 空ならサイトの呼び名を使う
         });
         section.append(
           el('div', { className: 'field' }, [
             el('label', { htmlFor: 'rootFolder', className: 'name', textContent: '保存フォルダ名' }),
             folder,
-            el('span', { className: 'note', textContent: 'ダウンロードフォルダ/〈この名前〉/授業名/ に保存します。' })
+            el('span', { className: 'note', textContent: `ダウンロードフォルダ/〈この名前〉/授業名/ に保存します。空のときは「${KASPA_SITE()}」です。` })
           ])
         );
       }

@@ -88,7 +88,7 @@
         const base = { location: rooms[c.title] || '', description: [c.code, c.teacher].filter(Boolean).join(' ') };
         const dayKey = `class|${c.code}|${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
         if (!periods) {
-          events.push({ ...base, key: dayKey, title: `${c.title}(時限はいちぽるで確認)`, start: date, end: date, allDay: true });
+          events.push({ ...base, key: dayKey, title: `${c.title}(時限は${KASPA_SITE()}で確認)`, start: date, end: date, allDay: true });
           continue;
         }
         for (const g of T.groupConsecutive(periods)) {
@@ -182,7 +182,7 @@
       render();
     });
 
-    // 見出し固定の複製とずれないよう、いちぽるの表より下に置く
+    // 見出し固定の複製とずれないよう、カスパの表より下に置く
     box.after(
       T.el('div', { class: 'kaspa-attendance' }, [
         T.el('div', { class: 'kaspa-toolbar' }, [
@@ -195,7 +195,7 @@
             const events = now
               ? classEvents(readCourses(now), saved && saved.term === term ? saved.rooms : {}, futureOnly)
               : [];
-            if (events.length) T.downloadIcs('いちぽる_授業日.ics', events);
+            if (events.length) T.downloadIcs(`${KASPA_SITE()}_授業日.ics`, events);
             else K.toast('書き出せる授業日がありません');
           }),
           icsExport && T.check('今日以降だけ', futureOnly, (on) => {

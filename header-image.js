@@ -1,4 +1,4 @@
-// 設定ページ: いちぽるのヘッダー画像を、好きな画像の一部に差し替える
+// 設定ページ: カスパのヘッダー画像を、好きな画像の一部に差し替える
 // 画像は PC の中で切り抜いて chrome.storage.local に保存する(どこにも送らない)
 (() => {
   const KEY = 'headerImage';
@@ -44,7 +44,7 @@
         file,
         el('span', {
           className: 'note',
-          textContent: 'いちぽるの画面上部の画像を、好きな画像の一部に差し替えます。画像はこの PC の Chrome の中だけに保存します。'
+          textContent: `${KASPA_SITE()}の画面上部の画像を、好きな画像の一部に差し替えます。画像はこの PC の Chrome の中だけに保存します。`
         }),
         editor,
         el('div', { className: 'crop-actions' }, [remove])
@@ -56,7 +56,7 @@
     const showCurrent = async () => {
       const { [KEY]: url } = await chrome.storage.local.get(KEY);
       preview.style.backgroundImage = url ? `url("${url}")` : '';
-      preview.textContent = url ? '' : 'いちぽるの元の画像';
+      preview.textContent = url ? '' : `${KASPA_SITE()}の元の画像`;
       remove.disabled = !url;
     };
     remove.addEventListener('click', async () => {
@@ -162,7 +162,7 @@
       draw();
       try {
         await chrome.storage.local.set({ [KEY]: result.toDataURL('image/jpeg', 0.85) });
-        say('ヘッダー画像を保存しました。開いているいちぽるのページにもすぐ反映されます');
+        say(`ヘッダー画像を保存しました。開いている${KASPA_SITE()}のページにもすぐ反映されます`);
         close();
         showCurrent();
       } catch (e) {

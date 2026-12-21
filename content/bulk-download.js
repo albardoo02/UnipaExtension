@@ -1,6 +1,6 @@
 // 授業資料の一括ダウンロード
 //
-// いちぽるは画面の操作順をサーバー側で追跡しているため、通信を直接再現せず、
+// カスパは画面の操作順をサーバー側で追跡しているため、通信を直接再現せず、
 // 画面上のボタンを人と同じ順番でクリックして進める(UI駆動方式)。
 //   一覧 → 資料を開く → 添付資料を確認 → ファイルを1件ずつダウンロード
 //   → パンくず「授業資料一覧」で戻る(ページ再読み込み) → 次の資料
@@ -52,7 +52,7 @@
   // 少し待ってやり直せば直る見込みのあるエラー
   const recoverable = (message) => Object.assign(new Error(message), { recoverable: true });
   const throwIfServerError = () => {
-    if (K.getServerError()) throw recoverable('いちぽるの画面に通信エラーが表示されました');
+    if (K.getServerError()) throw recoverable(`${KASPA_SITE()}の画面に通信エラーが表示されました`);
   };
   // 条件が満たされるのを待つ。途中で通信エラーが出たらすぐ諦める
   const waitOk = (fn, timeout) =>
@@ -311,7 +311,7 @@
   };
 
   // 各行の資料名の左にチェックボックスを差し込む
-  // name を付けないので、いちぽるのフォーム送信には含まれない
+  // name を付けないので、カスパのフォーム送信には含まれない
   const injectRowChecks = () => {
     for (const { tr, title } of readRows()) {
       if (tr.querySelector('.kaspa-row-check')) continue;
@@ -327,7 +327,7 @@
         syncSelectionUi();
       });
       label.appendChild(box);
-      // いちぽる側の行クリックや入力変更の処理を動かさない
+      // カスパ側の行クリックや入力変更の処理を動かさない
       for (const type of ['click', 'mousedown', 'change', 'input']) {
         label.addEventListener(type, (e) => e.stopPropagation());
       }
@@ -414,9 +414,9 @@
     const settings = await K.getSettings();
     const msg =
       `「${course}」の${selectedOnly ? '選択した' : ''}授業資料 ${items.length} 件の添付ファイルをダウンロードします。\n\n` +
-      `・保存先: ダウンロードフォルダ/${settings.rootFolder}/${courseFolderName(course)}/\n` +
+      `・保存先: ダウンロードフォルダ/${settings.rootFolder || KASPA_SITE()}/${courseFolderName(course)}/\n` +
       '・開いた資料は既読(未確認が消える)になります。\n' +
-      '・終わるまで、このタブや別のタブでいちぽるを操作しないでください。' +
+      `・終わるまで、このタブや別のタブで${KASPA_SITE()}を操作しないでください。` +
       (note ? `\n\n${note}` : '');
     // 「次回から表示しない」を選んでいても、ダウンロードされない資料があるときは確認する
     if (settings.confirmDownload || note) {
@@ -464,11 +464,11 @@
   };
 
   const checkAlive = (job) => {
-    if (K.isErrorPage()) throw new Error('いちぽるがエラー画面になりました');
+    if (K.isErrorPage()) throw new Error(`${KASPA_SITE()}がエラー画面になりました`);
     throwIfServerError();
     const course = K.getCourse();
     if (course !== job.course) {
-      throw new Error(`表示中の授業が変わりました(「${course || '不明'}」)。別の画面でいちぽるを操作しませんでしたか？`);
+      throw new Error(`表示中の授業が変わりました(「${course || '不明'}」)。別の画面で${KASPA_SITE()}を操作しませんでしたか？`);
     }
     if (stopRequested || (loadJob() || {}).stopRequested) {
       const e = new Error('ユーザーが中止しました');
@@ -514,7 +514,7 @@
       const msgs = K.getMessages();
       throw new Error(
         `「${label}」のダウンロードが始まりませんでした` +
-          (msgs.length ? `(いちぽる: ${msgs.join(' / ')})` : '') +
+          (msgs.length ? `(${KASPA_SITE()}: ${msgs.join(' / ')})` : '') +
           '。Chrome が「複数ファイルのダウンロード」をブロックしていないか確認してください。'
       );
     }
@@ -523,7 +523,7 @@
     await K.sleep(800);
   };
 
-  // ファイルの受信が終わるまで待つ(受信中に次の操作をしていちぽるへの要求が重なるのを避ける)
+  // ファイルの受信が終わるまで待つ(受信中に次の操作をしてカスパへの要求が重なるのを避ける)
   const waitDownloadDone = async (downloadId, label) => {
     const end = Date.now() + 10 * 60 * 1000;
     while (Date.now() < end) {
@@ -585,7 +585,7 @@
       }
       const close = dlg.querySelector('.ui-dialog-titlebar-close');
       if (close) {
-        // × はいちぽるのサーバー側処理を呼ぶ。終わる前に画面を移ると通信エラーになるので待つ
+        // × はカスパのサーバー側処理を呼ぶ。終わる前に画面を移ると通信エラーになるので待つ
         close.click();
         await K.waitAjaxIdle();
         await waitOk(() => !K.isDialogOpen(document.querySelector(SEL.dialog)), 10000);
@@ -608,7 +608,7 @@
     link.click(); // ページ全体が再読み込みされ、読み込み後に resume() から続きを行う
     // 再読み込みされればここから先は動かない。エラーで移れなかった場合に備えて見張る
     // 画面が移る間際に通信エラーが一瞬出ることがあるので、すぐには押し直さず猶予を置く
-    // (早まって二重に押すと、いちぽるのエラー画面になるおそれがある)
+    // (早まって二重に押すと、カスパのエラー画面になるおそれがある)
     let errorSince = 0;
     const listed = await K.waitFor(() => {
       if (isListPage()) return 'list';
@@ -746,7 +746,7 @@
     const job = loadJob();
     if (!job) return;
     if (K.isErrorPage()) {
-      fail(new Error('いちぽるがエラー画面になりました'), job);
+      fail(new Error(`${KASPA_SITE()}がエラー画面になりました`), job);
       return;
     }
     setProgress(job); // 再読み込みでパネルが消えるので、すぐ出し直す
@@ -762,7 +762,7 @@
     await K.sleep(800);
     if (!isListPage()) {
       fail(
-        new Error(K.getServerError() ? 'いちぽるの画面に通信エラーが表示されました' : '授業資料一覧に戻れませんでした'),
+        new Error(K.getServerError() ? `${KASPA_SITE()}の画面に通信エラーが表示されました` : '授業資料一覧に戻れませんでした'),
         job
       );
       return;

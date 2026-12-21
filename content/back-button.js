@@ -1,6 +1,6 @@
-// ブラウザの「戻る」を、いちぽる画面内の戻る操作に置き換える
+// ブラウザの「戻る」を、カスパ画面内の戻る操作に置き換える
 //
-// いちぽるは読み込み時にダミーの履歴を積み、戻るが押されると積み直すことで、
+// カスパは読み込み時にダミーの履歴を積み、戻るが押されると積み直すことで、
 // ブラウザの戻るを「何も起きない」ようにしている(core.js)。
 // ここではその戻る操作(popstate)を拾い、画面内の戻り先をクリックする。
 //   1. 開いているダイアログがあれば閉じる
@@ -135,7 +135,7 @@
       const a = e.target && e.target.closest && e.target.closest('a[href]');
       if (a && a.getAttribute('href').startsWith('#')) lastHashClick = Date.now();
     },
-    true // いちぽる側の処理より先に記録する(スクリプトからの click() も含む)
+    true // カスパ側の処理より先に記録する(スクリプトからの click() も含む)
   );
   const isHashNavigation = () => Date.now() - lastHashClick < 500;
 
@@ -165,7 +165,7 @@
       const now = Date.now();
       if (now - last < 800) return; // 連打対策
       last = now;
-      // いちぽる側の popstate 処理(履歴の積み直し)が終わってから動く
+      // カスパ側の popstate 処理(履歴の積み直し)が終わってから動く
       setTimeout(() => {
         const navigated = K.goBack();
         if (!navigated) armOnActivation();

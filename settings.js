@@ -1,4 +1,4 @@
-// 設定項目の定義(いちぽるの画面・background・ポップアップ・設定ページで共通に使う)
+// 設定項目の定義(対象サイトの画面・background・ポップアップ・設定ページで共通に使う)
 // 項目を増やすときはここに足せば、設定ページに自動で並ぶ
 (() => {
   if (globalThis.KASPA_SETTINGS) return;
@@ -11,7 +11,7 @@
         {
           key: 'backReplace',
           label: 'ブラウザの「戻る」で戻る',
-          note: 'ブラウザの戻るを、いちぽるの画面内の戻る操作に置き換えます。',
+          note: 'ブラウザの戻るを、{site}の画面内の戻る操作に置き換えます。',
           popup: true
         },
         { key: 'escBack', label: 'Esc キーで戻る', note: '開いているダイアログを閉じる操作にも使えます。', popup: true },
@@ -108,7 +108,7 @@
           key: 'theme',
           type: 'select',
           label: 'テーマ',
-          note: 'いちぽるの見た目を変えます。開いているいちぽるのページにもすぐ反映されます。',
+          note: '{site}の見た目を変えます。開いている{site}のページにもすぐ反映されます。',
           popup: true,
           default: 'none',
           options: [
@@ -136,7 +136,7 @@
           key: 'headerHeight',
           type: 'range',
           label: 'ヘッダーの高さ',
-          note: '画面上部のヘッダーを高くして、画像を大きく見せます。元のいちぽるは 60px です。',
+          note: '画面上部のヘッダーを高くして、画像を大きく見せます。元の{site}は 60px です。',
           default: 60,
           min: 60,
           max: 200,
@@ -147,7 +147,7 @@
           key: 'font',
           type: 'font',
           label: 'フォント',
-          note: 'いちぽるの文字のフォントを、この PC に入っているものから選べます。レトロパソコンや手書きノートのテーマより優先します。',
+          note: '{site}の文字のフォントを、この PC に入っているものから選べます。レトロパソコンや手書きノートのテーマより優先します。',
           default: ''
         }
       ]
@@ -162,7 +162,7 @@
           note: '役に立たない機能をまとめてオンにします。下の項目で一つずつ切り替えられます。',
           popup: true
         },
-        { key: 'funLateNight', parent: 'funMode', label: '深夜に「もう寝ろ」', note: '0〜5時にいちぽるを開くと、寝るよう言われます。' },
+        { key: 'funLateNight', parent: 'funMode', label: '深夜に「もう寝ろ」', note: '0〜5時に{site}を開くと、寝るよう言われます。' },
         {
           key: 'funFire',
           parent: 'funMode',
@@ -185,7 +185,7 @@
   const DEFAULTS = {
     ...Object.fromEntries(ITEMS.map((i) => [i.key, !i.off])),
     ...Object.fromEntries(FIELDS.map((f) => [f.key, f.default])),
-    rootFolder: 'いちぽる' // ダウンロード先(既定のダウンロードフォルダ配下)
+    rootFolder: '' // ダウンロード先(既定のダウンロードフォルダ配下)。空ならサイトの呼び名
   };
 
   // 親の機能がオフなら、その下の項目もオフとして扱う
@@ -216,5 +216,60 @@
   };
   const setPaused = (on) => chrome.storage.local.set({ [PAUSE_KEY]: !!on });
 
-  globalThis.KASPA_SETTINGS = { GROUPS, ITEMS, FIELDS, DEFAULTS, resolve, PAUSE_KEY, PAUSED, isPaused, setPaused };
+
+  // ---------- 対象のサイト ----------
+  // 拡張を動かす UNIVERSAL PASSPORT RX の URL と、画面の文言で使う呼び名。
+  // 呼び名はここで一元管理し、文言では {site}(settings.js の中)か KASPA_SITE() で参照する。
+  const SITE_DEFAULTS = {
+    siteUrl: 'https://ichipol.g.hiroshima-cu.ac.jp/uprx/',
+    siteName: 'カスパ'
+  };
+
+  // 入力された URL から、スクリプトを動かす範囲と必要な権限を求める。
+  // 画面の URL を貼られても動くよう、/uprx/ があればそこまでを対象にする
+  const parseSite = (input) => {
+    let u;
+    try {
+      u = new URL(String(input || '').trim());
+    } catch (e) {
+      return null;
+    }
+    if (u.protocol !== 'https:' || !u.hostname) return null;
+    const i = u.pathname.indexOf('/uprx/');
+    const dir = i >= 0 ? u.pathname.slice(0, i + 6) : u.pathname.replace(/[^/]*$/, '');
+    return {
+      url: `https://${u.hostname}${dir}`,
+      host: u.hostname,
+      origin: `https://${u.hostname}/*`, // 権限
+      match: `https://${u.hostname}${dir}*` // スクリプトを動かす範囲
+    };
+  };
+
+  let siteName = SITE_DEFAULTS.siteName;
+  const nameListeners = [];
+  const applyName = (v) => {
+    const name = String(v || '').trim() || SITE_DEFAULTS.siteName;
+    if (name === siteName) return;
+    siteName = name;
+    for (const fn of nameListeners) fn(name);
+  };
+  const site = () => siteName;
+  const fill = (text) => String(text || '').replaceAll('{site}', siteName);
+  const onSiteName = (fn) => nameListeners.push(fn);
+  const siteReady = chrome.storage.sync
+    .get(SITE_DEFAULTS)
+    .then((v) => applyName(v.siteName))
+    .catch(() => {});
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync' && changes.siteName) applyName(changes.siteName.newValue);
+  });
+  globalThis.KASPA_SITE = site;
+  // 拡張のページ(設定・ポップアップ)の見出しとタイトルに呼び名を入れる
+  const showSiteName = (title) => {
+    for (const node of document.querySelectorAll('.site-name')) node.textContent = siteName;
+    if (title) document.title = title;
+  };
+
+  globalThis.KASPA_SETTINGS = { GROUPS, ITEMS, FIELDS, DEFAULTS, resolve, PAUSE_KEY, PAUSED, isPaused, setPaused,
+    SITE_DEFAULTS, parseSite, site, fill, onSiteName, siteReady, showSiteName };
 })();

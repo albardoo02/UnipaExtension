@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>いちぽる拡張の設定</title>
+  <title>カスパ拡張の設定</title>
   <style>
     :root { color-scheme: light dark; --fg: #1f2d3d; --sub: #56677a; --line: #d5dfe9; --bg: #f4f8fc; --card: #fff; --ok: #2f7d32; --bad: #b3261e; --accent: #005f8f; }
     @media (prefers-color-scheme: dark) {
@@ -51,6 +51,7 @@
     .kaspa-paused .pause { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--card)); }
     .kaspa-paused .pause .name { color: var(--bad); }
     button.paused { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .site-actions { flex-direction: row; flex-wrap: wrap; gap: 8px; }
     .embed main { padding: 12px 14px 60px; }
     .embed h1 { display: none; }
     button { padding: 6px 12px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
@@ -61,12 +62,13 @@
 </head>
 <body>
   <main>
-    <h1>いちぽる拡張の設定</h1>
-    <div class="note">変更はすぐに保存されます。開いているいちぽるのページには、再読み込みすると反映されます。</div>
+    <h1><span class="site-name">カスパ</span>拡張の設定</h1>
+    <div class="note">変更はすぐに保存されます。開いている<span class="site-name">カスパ</span>のページには、再読み込みすると反映されます。</div>
     <section class="pause">
       <div class="text"><span class="name" id="pauseTitle"></span><span class="note" id="pauseNote"></span></div>
       <button type="button" id="pause"></button>
     </section>
+    <section id="site"></section>
     <div id="settings"></div>
     <button type="button" id="reset">初期設定に戻す</button>
   </main>
@@ -74,6 +76,7 @@
   <script src="settings.js"></script>
   <script src="settings-ui.js"></script>
   <script src="header-image.js"></script>
+  <script src="site-settings.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

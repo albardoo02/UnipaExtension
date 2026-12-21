@@ -1,45 +1,39 @@
 {
   "manifest_version": 3,
-  "name": "いちぽる拡張 (UNIVERSAL PASSPORT RX)",
+  "name": "カスパ拡張 (UNIVERSAL PASSPORT RX)",
   "version": "0.2.0",
-  "description": "広島市立大学のいちぽる(UNIVERSAL PASSPORT RX)に、授業資料の一括ダウンロード、戻るボタン対応、締切・時間割・出席の見やすい表示などを追加します。",
-  "permissions": ["downloads", "storage", "fontSettings"],
-  "host_permissions": ["https://ichipol.g.hiroshima-cu.ac.jp/*"],
+  "description": "UNIVERSAL PASSPORT RX(初期設定は広島市立大学)に、授業資料の一括ダウンロード、戻るボタン対応、締切・時間割・出席の見やすい表示などを追加します。",
+  "permissions": [
+    "downloads",
+    "storage",
+    "fontSettings",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://ichipol.g.hiroshima-cu.ac.jp/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "いちぽる拡張",
+    "default_title": "カスパ拡張",
     "default_popup": "popup.html"
   },
   "web_accessible_resources": [
     {
-      "resources": ["options.html"],
-      "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/*"]
+      "resources": [
+        "options.html"
+      ],
+      "matches": [
+        "https://*/*"
+      ]
     }
   ],
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
-  },
-  "content_scripts": [
-    {
-      "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/uprx/*"],
-      "js": ["content/ajax-bridge.js"],
-      "run_at": "document_start",
-      "world": "MAIN"
-    },
-    {
-      "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/uprx/*"],
-      "js": ["settings.js", "content/theme.js"],
-      "css": ["content/theme.css"],
-      "run_at": "document_start"
-    },
-    {
-      "matches": ["https://ichipol.g.hiroshima-cu.ac.jp/uprx/*"],
-      "js": ["settings.js", "content/common.js", "content/header-menu.js", "content/declutter.js", "content/tools.js", "content/back-button.js", "content/enter-key.js", "content/bulk-download.js", "content/term.js", "content/home-board.js", "content/list-enhance.js", "content/attendance.js", "content/bulletin.js", "content/fun.js"],
-      "css": ["content/style.css"],
-      "run_at": "document_idle"
-    }
-  ]
+  }
 }

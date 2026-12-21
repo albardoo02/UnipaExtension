@@ -57,7 +57,7 @@
         apply();
       });
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') e.preventDefault(); // いちぽるの検索を動かさない
+        if (e.key === 'Enter') e.preventDefault(); // カスパの検索を動かさない
       });
       bar = T.el('div', { class: 'kaspa-toolbar' }, [
         input,

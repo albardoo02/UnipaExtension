@@ -1,5 +1,5 @@
 // おふざけ機能(なくてもいいやつ)。どれも設定の「おふざけ」でオンにしたときだけ動く
-// いちぽるの画面は読むだけで、元の要素は書き換えない(足した部品は kaspa-fun- で始まるクラスで見分ける)
+// カスパの画面は読むだけで、元の要素は書き換えない(足した部品は kaspa-fun- で始まるクラスで見分ける)
 (() => {
   const K = globalThis.KASPA;
   if (!K || !K.T || K.funLoaded) return;
@@ -25,18 +25,18 @@
   };
 
   // ---------- 深夜に「もう寝ろ」 ----------
-  const LATE_NIGHT = [
+  const LATE_NIGHT = () => [
     'もう寝ろ',
     'こんな時間に課題？ 寝ろ',
     '明日の1限、起きられる？',
     '夜更かしは単位の敵です',
-    'いちぽるは逃げないので寝てください',
+    `${KASPA_SITE()}は逃げないので寝てください`,
     'その課題、朝やっても同じ出来だよ'
   ];
   const lateNight = () => {
     const h = new Date().getHours();
     if (h >= 5 || !once('kaspaFunNight')) return;
-    setTimeout(() => K.toast(`🌙 ${pick(LATE_NIGHT)}(${h}時です)`, 6000), 800);
+    setTimeout(() => K.toast(`🌙 ${pick(LATE_NIGHT())}(${h}時です)`, 6000), 800);
   };
 
   // ---------- 提出で紙吹雪 ----------
@@ -63,7 +63,7 @@
     document.body.append(box);
     setTimeout(() => box.remove(), 5000);
   };
-  // いちぽるの完了メッセージ(ダイアログ・メッセージ欄)を探す
+  // カスパの完了メッセージ(ダイアログ・メッセージ欄)を探す
   const watchSubmit = () => {
     const candidates = document.querySelectorAll(
       '.ui-dialog, .ui-messages-info, .ui-message-info, .ui-growl-item, #infoMessageDialog, .infoMessage'
@@ -98,15 +98,15 @@
     const m = now.getMinutes();
     const day = now.getDay();
     if (day === 5 && (h > 17 || (h === 17 && m >= 50))) return '🍻 華金！ 今週もおつかれさま';
-    if (day === 0 || day === 6) return pick(['休日にいちぽるを開くとはえらい', '休みの日くらい休んでもいいんですよ']);
-    if (day === 1 && h < 12) return '月曜の朝からいちぽる…えらすぎる';
+    if (day === 0 || day === 6) return pick([`休日に${KASPA_SITE()}を開くとはえらい`, '休みの日くらい休んでもいいんですよ']);
+    if (day === 1 && h < 12) return `月曜の朝から${KASPA_SITE()}…えらすぎる`;
     if (h < 5) return 'まだ起きてるの？';
-    if (h < 9) return pick(['おはよう。1限に間に合いそう？', '朝からいちぽる、えらい']);
-    if (h < 12) return pick(['授業中にいちぽる見てない？', '午前の部、ファイト']);
+    if (h < 9) return pick(['おはよう。1限に間に合いそう？', `朝から${KASPA_SITE()}、えらい`]);
+    if (h < 12) return pick([`授業中に${KASPA_SITE()}見てない？`, '午前の部、ファイト']);
     if (h < 13) return '🍙 お昼休み。学食混んでた？';
     if (h < 18) return pick(['午後の授業、眠くない？', 'あと少しで今日の授業もおしまい']);
     if (h < 22) return 'おつかれさま。課題はほどほどに';
-    return '夜のいちぽるは課題の香りがする';
+    return `夜の${KASPA_SITE()}は課題の香りがする`;
   };
   const QUOTES = [
     '「明日やろう」は、今日やらなかった人の合言葉。',
@@ -186,7 +186,7 @@
         pos = key === KONAMI[pos] ? pos + 1 : key === KONAMI[0] ? 1 : 0;
         if (pos < KONAMI.length) return;
         pos = 0;
-        K.toast('🌀 いちぽるが回りました。特に意味はありません', 4000);
+        K.toast(`🌀 ${KASPA_SITE()}が回りました。特に意味はありません`, 4000);
         if (reducedMotion()) return;
         const root = document.body;
         root.classList.remove('kaspa-fun-spin');

@@ -118,7 +118,7 @@
             type: 'button',
             class: 'kaspa-link',
             text: d.title,
-            title: 'いちぽるで開く',
+            title: `${KASPA_SITE()}で開く`,
             onclick: () => openDeadline(d)
           }),
           T.el('span', { class: 'kaspa-sub', text: [d.kind, d.from].filter(Boolean).join(' / ') })
@@ -212,14 +212,14 @@
       settings.icsExport && deadlines.length
         ? T.button('締切を.icsで保存', () =>
             T.downloadIcs(
-              'いちぽる_締切.ics',
+              `${KASPA_SITE()}_締切.ics`,
               readDeadlines().map((d) => T.deadlineEvent(d.title, d.parsed, d.from, `home|${d.kind}|${d.title}|${d.from}`))
             )
           )
         : null
     ]),
     deadlineList(deadlines),
-    T.el('p', { class: 'kaspa-sub', text: 'いちぽるのホームに出ている期限だけです。授業ごとの課題は各授業の課題提出で確認してください。' })
+    T.el('p', { class: 'kaspa-sub', text: `${KASPA_SITE()}のホームに出ている期限だけです。授業ごとの課題は各授業の課題提出で確認してください。` })
   ];
 
   const noticeSection = (notices, counts) => [
@@ -245,7 +245,7 @@
                 type: 'button',
                 class: 'kaspa-link',
                 text: n.title,
-                title: 'いちぽるで開く',
+                title: `${KASPA_SITE()}で開く`,
                 onclick: () => openNotice(n)
               }),
               n.isNew ? T.el('span', { class: 'kaspa-new', text: 'NEW' }) : null,

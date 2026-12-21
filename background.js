@@ -1,13 +1,61 @@
 // ダウンロードの待ち受けと保存先の振り分け
 //
-// content script は、ダウンロードボタンを押す直前に kaspa:arm で「次に来るいちぽるからの
+// content script は、ダウンロードボタンを押す直前に kaspa:arm で「次に来るカスパからの
 // ダウンロード」を予約し、押した後 kaspa:wait で開始を待つ。
 // 予約に一致したダウンロードは「<保存フォルダ>/<授業名>/<元のファイル名>」に保存する。
 // 別の資料が同じ名前を使っていれば、ファイル名の前に授業回(授業資料グループ)を付ける。
 
-const KASPA_HOST = 'ichipol.g.hiroshima-cu.ac.jp';
 importScripts('settings.js');
-const DEFAULT_SETTINGS = { rootFolder: globalThis.KASPA_SETTINGS.DEFAULTS.rootFolder };
+const S = globalThis.KASPA_SETTINGS;
+const DEFAULT_SETTINGS = { rootFolder: S.DEFAULTS.rootFolder, ...S.SITE_DEFAULTS };
+
+// ---------- 対象サイトへのスクリプトの登録 ----------
+// 対象のサイトは設定の URL で決まるので、manifest に書かずにここで登録する。
+// 権限が取れていないサイト(初期設定以外で、設定ページで許可されていないもの)には登録しない
+const MAIN_JS = ['settings.js', 'content/common.js', 'content/header-menu.js', 'content/declutter.js', 'content/tools.js',
+  'content/back-button.js', 'content/enter-key.js', 'content/bulk-download.js', 'content/term.js', 'content/home-board.js',
+  'content/list-enhance.js', 'content/attendance.js', 'content/bulletin.js', 'content/fun.js'];
+const scriptsFor = (match) => [
+  { id: 'kaspa-bridge', matches: [match], js: ['content/ajax-bridge.js'], runAt: 'document_start', world: 'MAIN' },
+  { id: 'kaspa-early', matches: [match], js: ['settings.js', 'content/theme.js'], css: ['content/theme.css'], runAt: 'document_start' },
+  { id: 'kaspa-main', matches: [match], js: MAIN_JS, css: ['content/style.css'], runAt: 'document_idle' }
+];
+
+let syncing = Promise.resolve();
+const syncContentScripts = () =>
+  (syncing = syncing.then(async () => {
+    try {
+      const { siteUrl } = await chrome.storage.sync.get({ siteUrl: S.SITE_DEFAULTS.siteUrl });
+      const site = S.parseSite(siteUrl) || S.parseSite(S.SITE_DEFAULTS.siteUrl);
+      const old = await chrome.scripting.getRegisteredContentScripts();
+      if (old.length) await chrome.scripting.unregisterContentScripts({ ids: old.map((s) => s.id) });
+      if (!(await chrome.permissions.contains({ origins: [site.origin] }))) return;
+      await chrome.scripting.registerContentScripts(scriptsFor(site.match));
+    } catch (e) {
+      console.warn('[カスパ拡張] スクリプトを登録できませんでした', e);
+    }
+  }));
+
+const syncTitle = async () => {
+  const { siteName } = await chrome.storage.sync.get({ siteName: S.SITE_DEFAULTS.siteName });
+  chrome.action.setTitle({ title: `${siteName || S.SITE_DEFAULTS.siteName}拡張` });
+};
+
+chrome.runtime.onInstalled.addListener(() => {
+  syncContentScripts();
+  syncTitle();
+});
+chrome.runtime.onStartup.addListener(() => {
+  syncContentScripts();
+  syncTitle();
+});
+chrome.permissions.onAdded.addListener(syncContentScripts);
+chrome.permissions.onRemoved.addListener(syncContentScripts);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync') return;
+  if (changes.siteUrl) syncContentScripts();
+  if (changes.siteName) syncTitle();
+});
 
 /** @type {{token:string, tabId:number|undefined, courseFolder:string, group:string, title:string, owner:string, result:any, waiter:Function|null, timer:any}[]} */
 const armed = [];
@@ -57,10 +105,10 @@ async function choosePath(entry, dir, fileName) {
   return path;
 }
 
-function isKaspaDownload(item) {
+function isKaspaDownload(item, siteUrl) {
   try {
-    const u = new URL(item.finalUrl || item.url);
-    return u.hostname === KASPA_HOST;
+    const site = S.parseSite(siteUrl) || S.parseSite(S.SITE_DEFAULTS.siteUrl);
+    return new URL(item.finalUrl || item.url).hostname === site.host;
   } catch (e) {
     return false;
   }
@@ -147,21 +195,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  if (!isKaspaDownload(item)) {
-    suggest();
-    return;
-  }
-  const entry = armed.find((e) => !e.result);
-  if (!entry) {
+  if (!armed.some((e) => !e.result && !e.claimed)) {
     suggest(); // 一括ダウンロード以外(手動ダウンロード)はそのまま
     return;
   }
+  let entry = null;
   chrome.storage.sync
     .get(DEFAULT_SETTINGS)
     .then((settings) => {
+      entry = isKaspaDownload(item, settings.siteUrl) && armed.find((e) => !e.result && !e.claimed);
+      if (!entry) return null;
+      entry.claimed = true; // 同時に始まった別のダウンロードに取られないように
       const original = (item.filename || 'download').split(/[\\/]/).pop();
       const dir = [
-        sanitize(settings.rootFolder || DEFAULT_SETTINGS.rootFolder),
+        sanitize(settings.rootFolder || settings.siteName || S.SITE_DEFAULTS.siteName),
         sanitize(entry.courseFolder)
       ].join('/');
       const fileName = sanitizeFileName(original);
@@ -169,6 +216,10 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
       return choosePath(entry, dir, fileName).catch(() => `${dir}/${fileName}`);
     })
     .then((path) => {
+      if (!path) {
+        suggest();
+        return;
+      }
       suggest({ filename: path, conflictAction: 'uniquify' });
       entry.result = { ok: true, downloadId: item.id, filename: path };
       if (entry.waiter) {
