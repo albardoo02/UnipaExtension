@@ -1,0 +1,5 @@
+# GitHub Pages(リポジトリの Settings → Pages で main ブランチの /docs を公開元にする)
+title: カスパ拡張(非公式)
+description: UNIVERSAL PASSPORT RX を使いやすくする Chrome 拡張機能
+lang: ja
+theme: jekyll-theme-cayman
