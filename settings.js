@@ -1,4 +1,4 @@
-// 設定項目の定義(カスパの画面・background・ポップアップ・設定ページで共通に使う)
+// 設定項目の定義(いちぽるの画面・background・ポップアップ・設定ページで共通に使う)
 // 項目を増やすときはここに足せば、設定ページに自動で並ぶ
 (() => {
   if (globalThis.KASPA_SETTINGS) return;
@@ -11,7 +11,7 @@
         {
           key: 'backReplace',
           label: 'ブラウザの「戻る」で戻る',
-          note: 'ブラウザの戻るを、カスパの画面内の戻る操作に置き換えます。',
+          note: 'ブラウザの戻るを、いちぽるの画面内の戻る操作に置き換えます。',
           popup: true
         },
         { key: 'escBack', label: 'Esc キーで戻る', note: '開いているダイアログを閉じる操作にも使えます。', popup: true },
@@ -108,7 +108,7 @@
           key: 'theme',
           type: 'select',
           label: 'テーマ',
-          note: 'カスパの見た目を変えます。開いているカスパのページにもすぐ反映されます。',
+          note: 'いちぽるの見た目を変えます。開いているいちぽるのページにもすぐ反映されます。',
           popup: true,
           default: 'none',
           options: [
@@ -136,7 +136,7 @@
           key: 'headerHeight',
           type: 'range',
           label: 'ヘッダーの高さ',
-          note: '画面上部のヘッダーを高くして、画像を大きく見せます。元のカスパは 60px です。',
+          note: '画面上部のヘッダーを高くして、画像を大きく見せます。元のいちぽるは 60px です。',
           default: 60,
           min: 60,
           max: 200,
@@ -147,7 +147,7 @@
           key: 'font',
           type: 'font',
           label: 'フォント',
-          note: 'カスパの文字のフォントを、この PC に入っているものから選べます。レトロパソコンや手書きノートのテーマより優先します。',
+          note: 'いちぽるの文字のフォントを、この PC に入っているものから選べます。レトロパソコンや手書きノートのテーマより優先します。',
           default: ''
         }
       ]
@@ -162,7 +162,7 @@
           note: '役に立たない機能をまとめてオンにします。下の項目で一つずつ切り替えられます。',
           popup: true
         },
-        { key: 'funLateNight', parent: 'funMode', label: '深夜に「もう寝ろ」', note: '0〜5時にカスパを開くと、寝るよう言われます。' },
+        { key: 'funLateNight', parent: 'funMode', label: '深夜に「もう寝ろ」', note: '0〜5時にいちぽるを開くと、寝るよう言われます。' },
         {
           key: 'funFire',
           parent: 'funMode',
@@ -185,7 +185,7 @@
   const DEFAULTS = {
     ...Object.fromEntries(ITEMS.map((i) => [i.key, !i.off])),
     ...Object.fromEntries(FIELDS.map((f) => [f.key, f.default])),
-    rootFolder: 'カスパ' // ダウンロード先(既定のダウンロードフォルダ配下)
+    rootFolder: 'いちぽる' // ダウンロード先(既定のダウンロードフォルダ配下)
   };
 
   // 親の機能がオフなら、その下の項目もオフとして扱う

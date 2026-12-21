@@ -94,7 +94,7 @@
               .map((r) =>
                 T.deadlineEvent(r.title, r.limit, course, `${course}|${def.noun}|${r.title}`)
               );
-            if (events.length) T.downloadIcs(`カスパ_${def.noun}締切.ics`, events);
+            if (events.length) T.downloadIcs(`いちぽる_${def.noun}締切.ics`, events);
             else K.toast(`これから締切になる${def.noun}はありません`);
           })
         ]);

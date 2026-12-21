@@ -1,6 +1,6 @@
 // Enter キーで、入力欄に対応するボタン(検索・登録など)を押す
 //
-// カスパは input での Enter を keypress で打ち消しているため、そのままでは何も起きない。
+// いちぽるは input での Enter を keypress で打ち消しているため、そのままでは何も起きない。
 // ここでは keydown の段階で受け取り、画面上のボタンをクリックする。
 //   1. メッセージのダイアログ → ボタンが1つだけなら押す(OK・閉じる)
 //   2. 入力欄 → 近い方から順に「検索」などのボタンを探して押す
@@ -93,7 +93,7 @@
   let enabled = false; // 設定を読み終えたら有効になる
   let last = 0;
 
-  // 値の変更をカスパに伝える(change で通信する欄がある)。通信が起きたら終わるまで待ち、
+  // 値の変更をいちぽるに伝える(change で通信する欄がある)。通信が起きたら終わるまで待ち、
   // その間に画面が差し替えられていることがあるので、ボタンを探し直して押す
   const press = async (el, button) => {
     if (isTextField(el)) el.blur();
@@ -120,7 +120,7 @@
       if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
       const el = e.target;
       if (!el || !el.closest || el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName)) return;
-      // カスパや部品が自分で Enter を扱うもの、拡張が足した入力欄
+      // いちぽるや部品が自分で Enter を扱うもの、拡張が足した入力欄
       if (el.closest('.ctrl-enter, .ui-autocomplete, .ui-column-filter, .ui-paginator, [class*="kaspa-"]')) return;
       if (K.isJobRunning() || K.isOverlayOpen()) return;
       const target = K.findEnterTarget(el);

@@ -41,13 +41,13 @@
   globalThis.mountPause = async ({ button, title, note }) => {
     const { isPaused, setPaused, PAUSE_KEY } = globalThis.KASPA_SETTINGS;
     const show = (paused) => {
-      button.textContent = paused ? '再開する' : '一時停止して元のカスパに戻す';
+      button.textContent = paused ? '再開する' : '一時停止して元のいちぽるに戻す';
       button.classList.toggle('paused', paused);
-      if (title) title.textContent = paused ? 'カスパ拡張は一時停止中です' : 'カスパ拡張は動いています';
+      if (title) title.textContent = paused ? 'いちぽる拡張は一時停止中です' : 'いちぽる拡張は動いています';
       if (note) {
         note.textContent = paused
           ? '設定はそのまま残っています。再開すると元どおりに動きます。'
-          : '設定はそのまま、すべての機能と見た目を止めて元のカスパに戻します。テーマやフォントはすぐ、ほかの機能は次に画面を開いたときから止まります。';
+          : '設定はそのまま、すべての機能と見た目を止めて元のいちぽるに戻します。テーマやフォントはすぐ、ほかの機能は次に画面を開いたときから止まります。';
       }
       document.documentElement.classList.toggle('kaspa-paused', paused);
     };
@@ -105,7 +105,7 @@
       try {
         await chrome.storage.sync.set(change);
         const live = Object.keys(change).every((k) => ['theme', 'themeColor', 'font', 'headerHeight'].includes(k));
-        say(live ? '保存しました。開いているカスパのページにもすぐ反映されます' : '保存しました。カスパのページを再読み込みすると反映されます');
+        say(live ? '保存しました。開いているいちぽるのページにもすぐ反映されます' : '保存しました。いちぽるのページを再読み込みすると反映されます');
       } catch (e) {
         say('保存できませんでした。少し待ってからやり直してください', true);
       }
@@ -151,7 +151,7 @@
           input.dataset.ready = '1';
           show(last);
         });
-        if (full) preview = el('div', { className: 'font-preview', textContent: 'カスパの文字はこう見えます。Aa あア亜 0123' });
+        if (full) preview = el('div', { className: 'font-preview', textContent: 'いちぽるの文字はこう見えます。Aa あア亜 0123' });
       } else if (f.type === 'select') {
         input = el(
           'select',

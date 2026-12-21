@@ -9,7 +9,7 @@ const say = (text, isError) => {
   if (!isError) sayTimer = setTimeout(() => (status.textContent = ''), 4000);
 };
 
-// カスパのヘッダーのパネルの中で開いたとき(?embed=1)。見出しを省き、Esc でパネルを閉じる
+// いちぽるのヘッダーのパネルの中で開いたとき(?embed=1)。見出しを省き、Esc でパネルを閉じる
 if (new URLSearchParams(location.search).has('embed')) {
   document.body.classList.add('embed');
   document.addEventListener('keydown', (e) => {

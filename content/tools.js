@@ -6,7 +6,7 @@
 
   T.text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 
-  // 部品を作る。文字は必ず textContent で入れる(カスパの文字列を HTML として解釈しない)
+  // 部品を作る。文字は必ず textContent で入れる(いちぽるの文字列を HTML として解釈しない)
   T.el = (tag, props = {}, children = []) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -50,7 +50,7 @@
   };
 
   // ---------- 画面の変化の監視 ----------
-  // カスパは Ajax で画面を描き直すので、落ち着いたところで fn を呼び直す。
+  // いちぽるは Ajax で画面を描き直すので、落ち着いたところで fn を呼び直す。
   // fn は何度呼ばれても同じ結果になり、変化がなければ DOM を書き換えないこと
   T.watch = (fn) => {
     let timer = null;
@@ -60,7 +60,7 @@
       try {
         fn();
       } catch (e) {
-        console.warn('[カスパ拡張]', e);
+        console.warn('[いちぽる拡張]', e);
       }
     };
     const schedule = () => {
@@ -102,7 +102,7 @@
     (allDay ? '' : ` ${d.getHours()}:${pad(d.getMinutes())}`);
 
   // ---------- 時限 ----------
-  // カスパの日表示・学生時間割表で確認した時刻(日本時間)
+  // いちぽるの日表示・学生時間割表で確認した時刻(日本時間)
   T.PERIODS = {
     1: ['09:00', '10:30'],
     2: ['10:40', '12:10'],
@@ -242,7 +242,7 @@
 
   T.downloadIcs = (name, events) => {
     const url = URL.createObjectURL(new Blob([T.buildIcs(events)], { type: 'text/calendar;charset=utf-8' }));
-    T.el('a', { href: url, download: name }).click(); // 画面には足さない(カスパのクリック処理を動かさない)
+    T.el('a', { href: url, download: name }).click(); // 画面には足さない(いちぽるのクリック処理を動かさない)
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     K.toast(`${events.length}件を ${name} に書き出しました`);
   };

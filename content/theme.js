@@ -56,7 +56,7 @@
 
   const load = async () => {
     try {
-      // 一時停止中は元のカスパの見た目にする
+      // 一時停止中は元のいちぽるの見た目にする
       const values = (await S.isPaused()) ? S.PAUSED : await chrome.storage.sync.get(S.DEFAULTS);
       apply(values);
       applyFont(values.font);

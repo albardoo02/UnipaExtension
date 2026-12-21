@@ -1,4 +1,4 @@
-// ページ本体(MAIN world)で動き、カスパ(PrimeFaces/jQuery)の Ajax 通信中かどうかを
+// ページ本体(MAIN world)で動き、いちぽる(PrimeFaces/jQuery)の Ajax 通信中かどうかを
 // <html data-kaspa-ajax="N"> に書き出す。拡張側(隔離 world)はこの属性を見て完了を待つ。
 (() => {
   const root = document.documentElement;

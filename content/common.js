@@ -39,7 +39,7 @@
       }
       await K.sleep(100);
     }
-    throw new Error('カスパの応答待ちがタイムアウトしました');
+    throw new Error('いちぽるの応答待ちがタイムアウトしました');
   };
 
   K.waitFor = async (fn, timeout = 15000, interval = 100) => {
@@ -71,10 +71,10 @@
   K.isErrorPage = () => document.title === 'Error Page';
 
   // 画面に表示されている要素か
-  // (カスパのダイアログは position: fixed で、offsetParent では判定できない)
+  // (いちぽるのダイアログは position: fixed で、offsetParent では判定できない)
   K.isVisible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 
-  // 「サーバーとの通信中にエラーが発生しました」(カスパの ajaxErrorDlg)のような通信エラーが画面に出ていれば、その文言
+  // 「サーバーとの通信中にエラーが発生しました」(いちぽるの ajaxErrorDlg)のような通信エラーが画面に出ていれば、その文言
   // (資料名などを誤検知しないよう「発生」まで含めて見る)
   const SERVER_ERROR = /サーバー?(との|への|に)?.{0,4}(接続|通信).{0,6}エラーが.{0,4}発生/;
   K.getServerError = () => {
@@ -93,7 +93,7 @@
     }
   };
 
-  // カスパのエラー/警告メッセージダイアログの中身
+  // いちぽるのエラー/警告メッセージダイアログの中身
   K.getMessages = () =>
     [...document.querySelectorAll('#errorMessageDialog li, #warningMessageDialog li')]
       .map((e) => e.innerText.trim())
