@@ -206,22 +206,10 @@ html.kaspa-header-image #headerForm > header .loginInfo {
 }
 
 /* ---------- ヘッダーの高さ ----------
-   カスパのヘッダーは 60px で、ロゴ・名前・右上のボタンはその中に位置を決めて置かれている。
-   高くした分の半分だけ下げて縦の真ん中に寄せ、ヘッダーの下を基準にした固定表示は高くした分だけ下げる */
+   ロゴ・名前・右上のボタンは元の位置(上寄せ)のまま、帯だけを下に伸ばす。
+   ヘッダーの下を基準にした固定表示は、高くした分だけ下げる */
 html.kaspa-header-tall #headerForm > header {
   height: var(--kaspa-header-h) !important;
-}
-
-html.kaspa-header-tall #headerForm > header h1 {
-  top: calc(10px + var(--kaspa-header-shift)) !important;
-}
-
-html.kaspa-header-tall #headerForm > header .loginInfo {
-  top: var(--kaspa-header-shift) !important;
-}
-
-html.kaspa-header-tall #headerForm > header > nav {
-  top: calc(3px + var(--kaspa-header-shift)) !important;
 }
 
 html.kaspa-header-tall #asyncNoticeIconArea {

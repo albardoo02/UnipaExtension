@@ -84,7 +84,7 @@
     }
   };
 
-  // ヘッダーの高さ(元は 60px)。中の部品は縦の真ん中に寄せ、下の固定表示もずらす(theme.css)
+  // ヘッダーの高さ(元は 60px)。中の部品は上寄せのまま、下の固定表示をずらす(theme.css)
   const applyHeight = (h) => {
     const height = Math.min(Math.max(Number(h) || 60, 60), 200);
     const tall = height > 60;
@@ -92,9 +92,8 @@
     if (tall) {
       root.style.setProperty('--kaspa-header-h', `${height}px`);
       root.style.setProperty('--kaspa-header-extra', `${height - 60}px`);
-      root.style.setProperty('--kaspa-header-shift', `${(height - 60) / 2}px`);
     } else {
-      for (const k of ['--kaspa-header-h', '--kaspa-header-extra', '--kaspa-header-shift']) root.style.removeProperty(k);
+      for (const k of ['--kaspa-header-h', '--kaspa-header-extra']) root.style.removeProperty(k);
     }
   };
 
