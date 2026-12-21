@@ -99,7 +99,7 @@
   const isOverlayOpen = (K.isOverlayOpen = () =>
     [
       ...document.querySelectorAll(
-        '.ui-selectonemenu-panel, .ui-selectcheckboxmenu-panel, .ui-autocomplete-panel, .ui-datepicker, .ui-overlaypanel, .ui-menu-dynamic, .ui-menu-overlay, .kaspa-ext-panel'
+        '.ui-selectonemenu-panel, .ui-selectcheckboxmenu-panel, .ui-autocomplete-panel, .ui-datepicker, .ui-overlaypanel, .ui-menu-dynamic, .ui-menu-overlay, .kaspa-ext-panel, .kaspa-modal'
       )
     ].some((el) => visible(el) && !el.classList.contains('ui-datepicker-inline')));
 

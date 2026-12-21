@@ -181,6 +181,71 @@
     setPanel(text, [stopButton]);
   };
 
+  // ダウンロード前の確認。confirm() と違い「次回から表示しない」を付けられる。
+  // resolve: { ok: 開始するか, askNext: 次回も確認するか }
+  const askDownload = (message, alreadyOff) =>
+    new Promise((resolve) => {
+      if (document.querySelector('.kaspa-modal')) return resolve({ ok: false }); // 二度押し
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      const ok = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: 'kaspa-btn kaspa-btn-primary',
+        textContent: 'ダウンロードを始める'
+      });
+      const cancel = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: 'kaspa-btn',
+        textContent: 'キャンセル'
+      });
+      const dialog = document.createElement('div');
+      dialog.className = 'kaspa-modal-box';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-label', '授業資料の一括ダウンロード');
+      const title = Object.assign(document.createElement('div'), {
+        className: 'kaspa-panel-title',
+        textContent: '授業資料の一括ダウンロード'
+      });
+      const body = Object.assign(document.createElement('div'), { className: 'kaspa-panel-body', textContent: message });
+      const check = document.createElement('label');
+      check.className = 'kaspa-check kaspa-modal-check';
+      check.append(box, alreadyOff ? ' 次回からも表示しない(今回は注意があるため表示しています)' : ' 次回から表示しない');
+      box.checked = alreadyOff;
+      const actions = Object.assign(document.createElement('div'), { className: 'kaspa-panel-actions' });
+      actions.append(cancel, ok);
+      dialog.append(title, body, check, actions);
+      const overlay = Object.assign(document.createElement('div'), { className: 'kaspa-modal' });
+      overlay.append(dialog);
+
+      const done = (yes) => {
+        overlay.remove();
+        document.removeEventListener('keydown', onKey, true);
+        resolve({ ok: yes, askNext: !box.checked });
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          done(false);
+        } else if (e.key === 'Tab') {
+          // ダイアログの外へフォーカスを出さない
+          const items = [box, cancel, ok];
+          const i = items.indexOf(document.activeElement);
+          e.preventDefault();
+          items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
+        }
+      };
+      ok.addEventListener('click', () => done(true));
+      cancel.addEventListener('click', () => done(false));
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) done(false);
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.append(overlay);
+      ok.focus();
+    });
+
   const removePanel = () => {
     if (panel) panel.remove();
     panel = null;
@@ -339,18 +404,33 @@
       return;
     }
 
-    let msg =
-      `「${course}」の${selectedOnly ? '選択した' : ''}授業資料 ${items.length} 件の添付ファイルをダウンロードします。\n\n` +
-      `・保存先: ダウンロードフォルダ/${(await K.getSettings()).rootFolder}/${courseFolderName(course)}/\n` +
-      '・開いた資料は既読(未確認が消える)になります。\n' +
-      '・終わるまで、このタブや別のタブでカスパを操作しないでください。';
+    let note = '';
     if (selectedOnly) {
       const missing = selected.size - items.length;
-      if (missing > 0) msg += `\n\n※ 選択した資料のうち ${missing} 件は表示中のページにないため、ダウンロードされません。`;
+      if (missing > 0) note = `※ 選択した資料のうち ${missing} 件は表示中のページにないため、ダウンロードされません。`;
     } else if (p && p.pages > 1) {
-      msg += `\n\n※ 資料が ${p.total} 件あり1ページに収まらないため、表示中のページの分だけ処理します。`;
+      note = `※ 資料が ${p.total} 件あり1ページに収まらないため、表示中のページの分だけ処理します。`;
     }
-    if (!confirm(msg)) return;
+    const settings = await K.getSettings();
+    const msg =
+      `「${course}」の${selectedOnly ? '選択した' : ''}授業資料 ${items.length} 件の添付ファイルをダウンロードします。\n\n` +
+      `・保存先: ダウンロードフォルダ/${settings.rootFolder}/${courseFolderName(course)}/\n` +
+      '・開いた資料は既読(未確認が消える)になります。\n' +
+      '・終わるまで、このタブや別のタブでカスパを操作しないでください。' +
+      (note ? `\n\n${note}` : '');
+    // 「次回から表示しない」を選んでいても、ダウンロードされない資料があるときは確認する
+    if (settings.confirmDownload || note) {
+      const answer = await askDownload(msg, !settings.confirmDownload);
+      // 始めたときだけ、チェックの状態を設定に残す(外せば次回からまた確認する)
+      if (answer.ok && answer.askNext !== settings.confirmDownload) {
+        try {
+          await chrome.storage.sync.set({ confirmDownload: answer.askNext });
+        } catch (e) {
+          // 保存できなくても、今回のダウンロードは続ける
+        }
+      }
+      if (!answer.ok) return;
+    }
 
     stopRequested = false;
     const job = {

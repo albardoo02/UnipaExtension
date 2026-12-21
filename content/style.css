@@ -750,3 +750,33 @@ tr.kaspa-row-missing > td {
   width: 100%;
   border: 0;
 }
+
+/* ---------- 一括ダウンロード前の確認 ---------- */
+.kaspa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.kaspa-modal-box {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border: 1px solid #9fb3c8;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2d3d;
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.25);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.kaspa-modal-check {
+  display: block;
+  padding: 0 12px 10px;
+  cursor: pointer;
+}
