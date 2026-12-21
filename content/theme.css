@@ -17,10 +17,16 @@ html.kaspa-theme-dark :is(
     object,
     [style*='background-image'],
     .kaspa-fun-body,
-    .kaspa-fun-confetti
+    .kaspa-fun-confetti,
+    #headerForm > header
   ),
 html.kaspa-theme-dark.kaspa-fun-fire .kaspa-lv-today .kaspa-badge::before {
   filter: invert(1) hue-rotate(180deg);
+}
+
+/* ヘッダーは丸ごと元の色に戻したので、中の画像は二重に戻さない */
+html.kaspa-theme-dark #headerForm > header :is(img, [style*='background-image']) {
+  filter: none;
 }
 
 /* ---------- 色替え(桜・抹茶・深海・夕焼け・好きな色) ----------
@@ -183,4 +189,18 @@ html.kaspa-theme-gaming body::before {
    アイコン用のフォントは置き換えない */
 html.kaspa-font.kaspa-font body *:not(.ui-icon, [class*='fa-'], [class*='pi-'], [class*='material-icons']) {
   font-family: var(--kaspa-font) !important;
+}
+
+/* ---------- ヘッダー画像 ----------
+   --kaspa-header-image は theme.js が入れる。画面の幅に合わせて、中央を基準に切り詰める */
+html.kaspa-header-image #headerForm > header {
+  background-image: var(--kaspa-header-image) !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+}
+
+/* 明るい画像でも名前やログイン日時が読めるよう、文字に影を付ける */
+html.kaspa-header-image #headerForm > header .loginInfo {
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.8), 0 1px 2px rgb(0 0 0 / 0.6);
 }

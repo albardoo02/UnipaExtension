@@ -1,4 +1,5 @@
-// テーマとフォント: <html> に kaspa-theme-〈名前〉 / kaspa-font のクラスを付け、見た目は theme.css で変える
+// テーマ・フォント・ヘッダー画像: <html> に kaspa-theme-〈名前〉 / kaspa-font / kaspa-header-image のクラスを付け、
+// 見た目は theme.css で変える
 // 画面が出る前(document_start)に動かし、設定を変えたらその場で切り替える
 (() => {
   const S = globalThis.KASPA_SETTINGS; // settings.js
@@ -65,10 +66,27 @@
     }
   };
 
+  // ヘッダー画像: 設定ページで切り抜いた画像(chrome.storage.local。大きいので sync には置かない)
+  const applyHeader = (url) => {
+    const on = typeof url === 'string' && url.startsWith('data:image/');
+    root.classList.toggle('kaspa-header-image', on);
+    if (on) root.style.setProperty('--kaspa-header-image', `url("${url}")`);
+    else root.style.removeProperty('--kaspa-header-image');
+  };
+  const loadHeader = async () => {
+    try {
+      applyHeader((await chrome.storage.local.get('headerImage')).headerImage);
+    } catch (e) {
+      applyHeader(null);
+    }
+  };
+
   load();
+  loadHeader();
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'sync' && (changes.theme || changes.themeColor || changes.font)) load();
+      if (area === 'local' && changes.headerImage) applyHeader(changes.headerImage.newValue);
     });
   } catch (e) {
     // 拡張の API が使えないときは、読み込み時のテーマのまま
