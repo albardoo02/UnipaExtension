@@ -183,7 +183,7 @@
 
   // ダウンロード前の確認。confirm() と違い「次回から表示しない」を付けられる。
   // resolve: { ok: 開始するか, askNext: 次回も確認するか }
-  const askDownload = (message, alreadyOff) =>
+  const askDownload = (message) =>
     new Promise((resolve) => {
       if (document.querySelector('.kaspa-modal')) return resolve({ ok: false }); // 二度押し
       const box = document.createElement('input');
@@ -210,8 +210,7 @@
       const body = Object.assign(document.createElement('div'), { className: 'kaspa-panel-body', textContent: message });
       const check = document.createElement('label');
       check.className = 'kaspa-check kaspa-modal-check';
-      check.append(box, alreadyOff ? ' 次回からも表示しない(今回は注意があるため表示しています)' : ' 次回から表示しない');
-      box.checked = alreadyOff;
+      check.append(box, ' 次回から表示しない');
       const actions = Object.assign(document.createElement('div'), { className: 'kaspa-panel-actions' });
       actions.append(cancel, ok);
       dialog.append(title, body, check, actions);
@@ -407,9 +406,9 @@
     let note = '';
     if (selectedOnly) {
       const missing = selected.size - items.length;
-      if (missing > 0) note = `※ 選択した資料のうち ${missing} 件は表示中のページにないため、ダウンロードされません。`;
+      if (missing > 0) note = `※ 選択した資料のうち ${missing} 件は表示中のページにないため、ダウンロードの対象外です。`;
     } else if (p && p.pages > 1) {
-      note = `※ 資料が ${p.total} 件あり1ページに収まらないため、表示中のページの分だけ処理します。`;
+      note = `※ 資料が ${p.total} 件あり1ページに収まらないため、表示中のページの分だけが対象です。`;
     }
     const settings = await K.getSettings();
     const msg =
@@ -418,13 +417,13 @@
       '・開いた資料は既読(未確認が消える)になります。\n' +
       `・終わるまで、このタブや別のタブで${KASPA_SITE()}を操作しないでください。` +
       (note ? `\n\n${note}` : '');
-    // 「次回から表示しない」を選んでいても、ダウンロードされない資料があるときは確認する
-    if (settings.confirmDownload || note) {
-      const answer = await askDownload(msg, !settings.confirmDownload);
-      // 始めたときだけ、チェックの状態を設定に残す(外せば次回からまた確認する)
-      if (answer.ok && answer.askNext !== settings.confirmDownload) {
+    // 「次回から表示しない」なら何も聞かずに始める。ダウンロードされない資料があることは完了時に伝える
+    if (settings.confirmDownload) {
+      const answer = await askDownload(msg);
+      // 始めたときだけ、チェックの状態を設定に残す
+      if (answer.ok && !answer.askNext) {
         try {
-          await chrome.storage.sync.set({ confirmDownload: answer.askNext });
+          await chrome.storage.sync.set({ confirmDownload: false });
         } catch (e) {
           // 保存できなくても、今回のダウンロードは続ける
         }
@@ -437,6 +436,7 @@
       course,
       courseFolder: courseFolderName(course),
       items,
+      note,
       idx: 0,
       stats: { items: 0, files: 0, noAttach: 0, skipped: 0 },
       startedAt: Date.now()
@@ -677,7 +677,7 @@
   const finish = (job) => {
     clearJob();
     setProgress(job);
-    setPanel(`完了しました。\n${summary(job)}`, [{ label: '閉じる', onClick: removePanel }]);
+    setPanel(`完了しました。\n${summary(job)}${job.note ? `\n\n${job.note}` : ''}`, [{ label: '閉じる', onClick: removePanel }]);
   };
 
   const fail = (e, job) => {
